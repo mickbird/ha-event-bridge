@@ -1,5 +1,5 @@
 [project]
-name = "virtual-button-events"
+name = "ha-event-bridge"
 version = "1.0.0"
 description = "Home Assistant custom integration exposing physical buttons and switches as standard event entities via declarative profiles."
 readme = "README.md"

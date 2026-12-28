@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from custom_components.virtual_button_events.const import (
+from custom_components.ha_event_bridge.const import (
     HANDLER_ACTION_MAPPER,
     SOURCE_TYPE_HA_STATE,
     SOURCE_TYPE_MQTT_Z2M,
 )
-from custom_components.virtual_button_events.models import DeviceContext
-from custom_components.virtual_button_events.profile_manager import (
+from custom_components.ha_event_bridge.models import DeviceContext
+from custom_components.ha_event_bridge.profile_manager import (
     ProfileValidationError,
     build_manual_profile_dict,
     parse_profile_dict,

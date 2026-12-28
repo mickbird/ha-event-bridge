@@ -161,15 +161,15 @@ def _bootstrap_ha_stubs() -> None:
 
 _bootstrap_ha_stubs()
 
-from custom_components.virtual_button_events.hardware_config import (  # noqa: E402
+from custom_components.ha_event_bridge.hardware_config import (  # noqa: E402
     get_nested_value,
     set_nested_payload,
 )
-from custom_components.virtual_button_events.persistence import PersistenceManager  # noqa: E402
-from custom_components.virtual_button_events.profile_manager import ProfileManager  # noqa: E402
+from custom_components.ha_event_bridge.persistence import PersistenceManager  # noqa: E402
+from custom_components.ha_event_bridge.profile_manager import ProfileManager  # noqa: E402
 from scripts.yaml_subset import load_yaml_subset  # noqa: E402
 
-PROFILES_DIR = ROOT / "custom_components" / "virtual_button_events" / "profiles"
+PROFILES_DIR = ROOT / "custom_components" / "ha_event_bridge" / "profiles"
 FIXTURES_DIR = ROOT / "tests" / "fixtures"
 
 

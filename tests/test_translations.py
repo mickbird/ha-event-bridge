@@ -7,7 +7,7 @@ import json
 from scripts.check_version import validate_metadata
 from tests.conftest import ROOT, make_profile_manager
 
-COMP_DIR = ROOT / "custom_components" / "virtual_button_events"
+COMP_DIR = ROOT / "custom_components" / "ha_event_bridge"
 
 
 def _flatten_keys(obj: dict, prefix: str = "") -> set[str]:
@@ -23,7 +23,7 @@ def _flatten_keys(obj: dict, prefix: str = "") -> set[str]:
 
 def test_hacs_and_manifest_metadata() -> None:
     hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
-    assert hacs["name"] == "Virtual Button Events"
+    assert hacs["name"] == "HA Event Bridge"
     assert hacs["homeassistant"] == "2026.12.0"
 
     manifest = json.loads((COMP_DIR / "manifest.json").read_text(encoding="utf-8"))
@@ -31,7 +31,7 @@ def test_hacs_and_manifest_metadata() -> None:
     assert keys[0] == "domain"
     assert keys[1] == "name"
     assert keys[2:] == sorted(keys[2:]), f"manifest keys not sorted: {keys[2:]}"
-    assert manifest["domain"] == "virtual_button_events"
+    assert manifest["domain"] == "ha_event_bridge"
     assert manifest["config_flow"] is True
     assert "mqtt" not in manifest.get("dependencies", [])
     assert "mqtt" in manifest.get("after_dependencies", [])

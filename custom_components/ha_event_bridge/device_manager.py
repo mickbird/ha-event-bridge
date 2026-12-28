@@ -67,7 +67,7 @@ def build_existing_device_info(device: DeviceContext) -> dict[str, Any]:
 
 
 def discover_candidate_devices(hass: Any) -> list[DeviceContext]:
-    """Return existing non-service physical devices eligible for virtual button events."""
+    """Return existing non-service physical devices eligible for ha-event-bridge."""
     from homeassistant.helpers import device_registry as dr
 
     dev_reg = dr.async_get(hass)

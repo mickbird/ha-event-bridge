@@ -35,10 +35,10 @@ def validate_json_and_yaml() -> list[str]:
     errors: list[str] = []
     json_files = [
         ROOT / "hacs.json",
-        ROOT / "custom_components" / "virtual_button_events" / "manifest.json",
-        ROOT / "custom_components" / "virtual_button_events" / "strings.json",
-        ROOT / "custom_components" / "virtual_button_events" / "translations" / "en.json",
-        ROOT / "custom_components" / "virtual_button_events" / "translations" / "fr.json",
+        ROOT / "custom_components" / "ha_event_bridge" / "manifest.json",
+        ROOT / "custom_components" / "ha_event_bridge" / "strings.json",
+        ROOT / "custom_components" / "ha_event_bridge" / "translations" / "en.json",
+        ROOT / "custom_components" / "ha_event_bridge" / "translations" / "fr.json",
         *sorted((ROOT / "tests" / "fixtures").glob("*.json")),
     ]
     for path in json_files:
@@ -50,7 +50,7 @@ def validate_json_and_yaml() -> list[str]:
 
     yaml_files = sorted(
         [
-            *(ROOT / "custom_components" / "virtual_button_events" / "profiles").glob("*.yaml"),
+            *(ROOT / "custom_components" / "ha_event_bridge" / "profiles").glob("*.yaml"),
             *(ROOT / ".github" / "workflows").glob("*.yaml"),
             *(ROOT / ".github" / "workflows").glob("*.yml"),
             *(ROOT / ".github").glob("*.yml"),

@@ -1,4 +1,4 @@
-"""Config flow and options flow for Virtual Button Events (Home Assistant 2026.12)."""
+"""Config flow and options flow for HA Event Bridge (Home Assistant 2026.12)."""
 
 from __future__ import annotations
 
@@ -117,8 +117,8 @@ def _format_mappings_text(profile: DeviceProfile) -> str:
     return "\n".join(lines)
 
 
-class VirtualButtonEventsConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Handle config flow for Virtual Button Events."""
+class HaEventBridgeConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Handle config flow for HA Event Bridge."""
 
     VERSION = 1
 
@@ -134,9 +134,9 @@ class VirtualButtonEventsConfigFlow(ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: ConfigEntry) -> VirtualButtonEventsOptionsFlow:
+    def async_get_options_flow(config_entry: ConfigEntry) -> HaEventBridgeOptionsFlow:
         """Return options flow handler (HA 2025.12+/2026.12: no config_entry arg)."""
-        return VirtualButtonEventsOptionsFlow()
+        return HaEventBridgeOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Step 1: Select an existing physical device from the HA device registry."""
@@ -427,8 +427,8 @@ class VirtualButtonEventsConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
-class VirtualButtonEventsOptionsFlow(OptionsFlow):
-    """Options flow for tuning Virtual Button Events entries (HA 2026.12 compliant)."""
+class HaEventBridgeOptionsFlow(OptionsFlow):
+    """Options flow for tuning HA Event Bridge entries (HA 2026.12 compliant)."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Edit topic override, dedup window, hold timeout, and removal restoration."""

@@ -1,6 +1,6 @@
 {
-  "domain": "virtual_button_events",
-  "name": "Virtual Button Events",
+  "domain": "ha_event_bridge",
+  "name": "HA Event Bridge",
   "after_dependencies": [
     "mqtt"
   ],

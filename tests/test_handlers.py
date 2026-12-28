@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from custom_components.virtual_button_events.event_publisher import EventPublisher
-from custom_components.virtual_button_events.handlers import HandlerManager
-from custom_components.virtual_button_events.models import DeviceContext, EmittedEvent, RawSignal
+from custom_components.ha_event_bridge.event_publisher import EventPublisher
+from custom_components.ha_event_bridge.handlers import HandlerManager
+from custom_components.ha_event_bridge.models import DeviceContext, EmittedEvent, RawSignal
 from tests.conftest import make_profile_manager
 
 

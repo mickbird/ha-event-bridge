@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-from custom_components.virtual_button_events.const import DOMAIN
-from custom_components.virtual_button_events.device_manager import (
+from custom_components.ha_event_bridge.const import DOMAIN
+from custom_components.ha_event_bridge.device_manager import (
     build_device_context,
     build_existing_device_info,
     discover_candidate_devices,
     remove_own_entities_for_device,
 )
-from custom_components.virtual_button_events.event_publisher import EventPublisher
-from custom_components.virtual_button_events.handlers import HandlerManager
-from custom_components.virtual_button_events.models import DeviceContext
-from custom_components.virtual_button_events.sources.mqtt_z2m import MqttZ2mSourceAdapter
+from custom_components.ha_event_bridge.event_publisher import EventPublisher
+from custom_components.ha_event_bridge.handlers import HandlerManager
+from custom_components.ha_event_bridge.models import DeviceContext
+from custom_components.ha_event_bridge.sources.mqtt_z2m import MqttZ2mSourceAdapter
 from tests.conftest import (
     FakeConfigEntry,
     FakeDeviceEntry,

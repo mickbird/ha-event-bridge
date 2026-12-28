@@ -81,7 +81,7 @@ Triggered **exclusively** by pushing a SemVer Git tag matching `v[0-9]+.[0-9]+.[
 ## 4. Versioning Strategy (SemVer)
 
 Versions follow **Semantic Versioning** (`MAJOR.MINOR.PATCH`):
-- `manifest.json` (`custom_components/virtual_button_events/manifest.json`) is the source of truth for Home Assistant and HACS.
+- `manifest.json` (`custom_components/ha_event_bridge/manifest.json`) is the source of truth for Home Assistant and HACS.
 - `pyproject.toml` (`[project].version`) must match `manifest.json`.
 - Git tags must use `vMAJOR.MINOR.PATCH` matching `manifest.json` without the `v` prefix.
 

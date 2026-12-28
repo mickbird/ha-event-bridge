@@ -4,16 +4,16 @@ from __future__ import annotations
 
 import json
 
-from custom_components.virtual_button_events.const import (
+from custom_components.ha_event_bridge.const import (
     SOURCE_TYPE_HA_ATTRIBUTE,
     SOURCE_TYPE_HA_EVENT,
     SOURCE_TYPE_HA_STATE,
     SOURCE_TYPE_MQTT_Z2M,
 )
-from custom_components.virtual_button_events.models import DeviceContext, RawSignal, SourceSpec
-from custom_components.virtual_button_events.sources.ha_event import HaEventSourceAdapter
-from custom_components.virtual_button_events.sources.ha_state import HaStateSourceAdapter
-from custom_components.virtual_button_events.sources.mqtt_z2m import (
+from custom_components.ha_event_bridge.models import DeviceContext, RawSignal, SourceSpec
+from custom_components.ha_event_bridge.sources.ha_event import HaEventSourceAdapter
+from custom_components.ha_event_bridge.sources.ha_state import HaStateSourceAdapter
+from custom_components.ha_event_bridge.sources.mqtt_z2m import (
     MqttZ2mHardwareAdapter,
     MqttZ2mSourceAdapter,
     parse_mqtt_signal_payload,

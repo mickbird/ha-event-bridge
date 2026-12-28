@@ -32,7 +32,7 @@ Complete the checks below on live hardware before declaring any device behavior 
 - [ ] Confirm `brightness_stop` arrival timing and `hold_duration_ms` accuracy.
 
 ## Home Assistant 2026.12 Runtime
-- [ ] Verify `VirtualButtonEventEntity` registration, `EventDeviceClass.BUTTON` UI presentation, and `button.pressed` / automation triggers on live HA 2026.12.
+- [ ] Verify `HaEventBridgeEventEntity` registration, `EventDeviceClass.BUTTON` UI presentation, and `button.pressed` / automation triggers on live HA 2026.12.
 - [ ] Verify `strings.json`, `translations/en.json`, and `translations/fr.json` render cleanly in ConfigFlow and OptionsFlow.
 - [ ] Confirm `DeviceEntry` shows zero duplicate entries and all native Zigbee2MQTT entities remain intact after setup, reload, HA restart, and removal.
 - [ ] Verify live `ConfigFlow` and `OptionsFlow` end-to-end with MQTT online and offline.

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from custom_components.virtual_button_events.const import (
+from custom_components.ha_event_bridge.const import (
     HW_STATUS_ALREADY_SET,
     HW_STATUS_APPLIED,
     HW_STATUS_CONFLICT,
@@ -13,8 +13,8 @@ from custom_components.virtual_button_events.const import (
     HW_STATUS_RESTORED,
     SOURCE_TYPE_MQTT_Z2M,
 )
-from custom_components.virtual_button_events.hardware_config import HardwareConfigManager
-from custom_components.virtual_button_events.models import DeviceContext
+from custom_components.ha_event_bridge.hardware_config import HardwareConfigManager
+from custom_components.ha_event_bridge.models import DeviceContext
 from tests.conftest import FakeHardwareAdapter, make_persistence, make_profile_manager
 
 

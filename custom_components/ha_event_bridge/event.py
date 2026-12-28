@@ -1,4 +1,4 @@
-"""Event entity platform for Virtual Button Events (Home Assistant 2026.12)."""
+"""Event entity platform for HA Event Bridge (Home Assistant 2026.12)."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ async def async_setup_entry(
 ) -> None:
     """Create one independent EventEntity per physical input on the existing device."""
     runtime = entry.runtime_data
-    entities: list[VirtualButtonEventEntity] = []
+    entities: list[HaEventBridgeEventEntity] = []
 
     for input_spec in runtime.profile.inputs:
         effective_types = runtime.profile_manager.effective_event_types(
@@ -34,7 +34,7 @@ async def async_setup_entry(
             runtime.device.sw_version,
         )
         entities.append(
-            VirtualButtonEventEntity(
+            HaEventBridgeEventEntity(
                 config_entry_id=entry.entry_id,
                 device=runtime.device,
                 profile_id=runtime.profile.id,
@@ -48,7 +48,7 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-class VirtualButtonEventEntity(EventEntity):
+class HaEventBridgeEventEntity(EventEntity):
     """Virtual button EventEntity attached to an existing physical device."""
 
     _attr_has_entity_name = True

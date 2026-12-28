@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MANIFEST_PATH = ROOT / "custom_components" / "virtual_button_events" / "manifest.json"
+MANIFEST_PATH = ROOT / "custom_components" / "ha_event_bridge" / "manifest.json"
 HACS_PATH = ROOT / "hacs.json"
 PYPROJECT_PATH = ROOT / "pyproject.toml"
 CUSTOM_COMPONENTS_DIR = ROOT / "custom_components"

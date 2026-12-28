@@ -1,11 +1,11 @@
-# Virtual Button Events
+# HA Event Bridge
 
 [![CI](https://github.com/mickbird/ha-event-bridge/actions/workflows/ci.yaml/badge.svg)](https://github.com/mickbird/ha-event-bridge/actions/workflows/ci.yaml)
 [![Release](https://github.com/mickbird/ha-event-bridge/actions/workflows/release.yaml/badge.svg)](https://github.com/mickbird/ha-event-bridge/actions/workflows/release.yaml)
 [![Latest Release](https://img.shields.io/github/v/release/mickbird/ha-event-bridge)](https://github.com/mickbird/ha-event-bridge/releases/latest)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://www.hacs.xyz/)
 
-**Virtual Button Events** is a HACS-compatible custom integration for **Home Assistant 2026.12** that exposes physical buttons and switches from existing devices as standard Home Assistant `event` entities (`EventDeviceClass.BUTTON`) using declarative YAML profiles and reusable event handlers.
+**HA Event Bridge** is a HACS-compatible custom integration for **Home Assistant 2026.12** that exposes physical buttons and switches from existing devices as standard Home Assistant `event` entities (`EventDeviceClass.BUTTON`) using declarative YAML profiles and reusable event handlers.
 
 > **Important:** Hardware profiles in this repository are built strictly from verified official Home Assistant 2026.12 and Zigbee2MQTT documentation. No profile has been tested against physical hardware in this environment. See [Hardware Validation Checklist](docs/hardware_validation.md) for every behavior requiring live hardware verification.
 
@@ -50,27 +50,27 @@ This repository is distributed exclusively as a **HACS Custom Repository**.
 2. Open the menu (`⋮`) in the top-right corner and select **Custom repositories**.
 3. Paste the GitHub URL of this repository: `https://github.com/mickbird/ha-event-bridge`
 4. Under **Category**, select **Integration**.
-5. Click **Add**, then search for **Virtual Button Events** and click **Download**.
+5. Click **Add**, then search for **HA Event Bridge** and click **Download**.
 6. Restart Home Assistant.
-7. Go to **Settings → Devices & Services → Add Integration → Virtual Button Events**.
+7. Go to **Settings → Devices & Services → Add Integration → HA Event Bridge**.
 
 ### Manual Installation
 
 1. Download the latest release archive from **GitHub Releases** (or clone this repository).
-2. Copy `custom_components/virtual_button_events` into your Home Assistant `<config>/custom_components/` directory.
+2. Copy `custom_components/ha_event_bridge` into your Home Assistant `<config>/custom_components/` directory.
 3. Restart Home Assistant.
-4. Go to **Settings → Devices & Services → Add Integration → Virtual Button Events**.
+4. Go to **Settings → Devices & Services → Add Integration → HA Event Bridge**.
 
 ## Updating
 
 ### Via HACS
 1. Open **HACS** in Home Assistant.
-2. When a new GitHub Release (`vMAJOR.MINOR.PATCH`) is published, an update notification appears for **Virtual Button Events**.
+2. When a new GitHub Release (`vMAJOR.MINOR.PATCH`) is published, an update notification appears for **HA Event Bridge**.
 3. Click **Update**, then restart Home Assistant to load the new version.
 
 ### Manual Update
 1. Download the latest release from GitHub Releases.
-2. Replace `<config>/custom_components/virtual_button_events` with the new version.
+2. Replace `<config>/custom_components/ha_event_bridge` with the new version.
 3. Restart Home Assistant.
 
 ## Initial Supported Profiles

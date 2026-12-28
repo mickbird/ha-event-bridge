@@ -1,23 +1,23 @@
-"""Tests for VirtualButtonEventEntity, multi-source devices, and reload idempotency."""
+"""Tests for HaEventBridgeEventEntity, multi-source devices, and reload idempotency."""
 
 from __future__ import annotations
 
-from custom_components.virtual_button_events.const import (
+from custom_components.ha_event_bridge.const import (
     HANDLER_ACTION_MAPPER,
     SOURCE_TYPE_HA_EVENT,
     SOURCE_TYPE_MQTT_Z2M,
 )
-from custom_components.virtual_button_events.device_manager import DeviceManager
-from custom_components.virtual_button_events.event import VirtualButtonEventEntity
-from custom_components.virtual_button_events.event_publisher import EventPublisher
-from custom_components.virtual_button_events.handlers import HandlerManager
-from custom_components.virtual_button_events.models import DeviceContext, EmittedEvent
-from custom_components.virtual_button_events.profile_manager import parse_profile_dict
-from custom_components.virtual_button_events.sources import DataSourceManager
+from custom_components.ha_event_bridge.device_manager import DeviceManager
+from custom_components.ha_event_bridge.event import HaEventBridgeEventEntity
+from custom_components.ha_event_bridge.event_publisher import EventPublisher
+from custom_components.ha_event_bridge.handlers import HandlerManager
+from custom_components.ha_event_bridge.models import DeviceContext, EmittedEvent
+from custom_components.ha_event_bridge.profile_manager import parse_profile_dict
+from custom_components.ha_event_bridge.sources import DataSourceManager
 from tests.conftest import FakeHass, make_profile_manager
 
 
-async def test_virtual_button_event_entity_lifecycle_and_device_link() -> None:
+async def test_ha_event_bridge_event_entity_lifecycle_and_device_link() -> None:
     mgr = make_profile_manager()
     profile = mgr.get_profile("sonoff_mini_zb2gs")
     assert profile is not None
@@ -35,11 +35,11 @@ async def test_virtual_button_event_entity_lifecycle_and_device_link() -> None:
     pub = EventPublisher(dev.device_id)
     dev_mgr = DeviceManager(dev)
 
-    entities: list[VirtualButtonEventEntity] = []
+    entities: list[HaEventBridgeEventEntity] = []
     for inp in profile.inputs:
         eff_types = mgr.effective_event_types(inp, dev.sw_version)
         pub.register_input(inp.id, eff_types)
-        ent = VirtualButtonEventEntity(
+        ent = HaEventBridgeEventEntity(
             config_entry_id="entry_1",
             device=dev,
             profile_id=profile.id,

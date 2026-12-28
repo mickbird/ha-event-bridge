@@ -1,10 +1,10 @@
-"""Constants for the Virtual Button Events integration."""
+"""Constants for the HA Event Bridge integration."""
 
 from __future__ import annotations
 
 from typing import Final
 
-DOMAIN: Final = "virtual_button_events"
+DOMAIN: Final = "ha_event_bridge"
 PLATFORMS: Final = ["event"]
 
 # Storage

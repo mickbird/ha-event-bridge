@@ -1,1 +1,1 @@
-"""Test package for Virtual Button Events."""
+"""Test package for HA Event Bridge."""

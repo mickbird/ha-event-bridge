@@ -8,8 +8,8 @@ Follow this checklist step-by-step to initialize Git, push to GitHub, verify CI,
 
 Before committing, replace the placeholder repository URL and codeowner:
 
-1. In `custom_components/virtual_button_events/manifest.json`:
-   - `codeowners`: replace `"@virtual-button-events"` with `["@<YOUR_GITHUB_USERNAME>"]`.
+1. In `custom_components/ha_event_bridge/manifest.json`:
+   - `codeowners`: replace `"@ha-event-bridge"` with `["@<YOUR_GITHUB_USERNAME>"]`.
    - `documentation`: replace `https://github.com/example/ha-event-bridge` with `https://github.com/<OWNER>/<REPO>`.
    - `issue_tracker`: replace `https://github.com/example/ha-event-bridge/issues` with `https://github.com/<OWNER>/<REPO>/issues`.
 2. In `README.md`:
@@ -82,7 +82,7 @@ Assuming `manifest.json` and `pyproject.toml` are set to `0.1.0` (or `1.0.0`):
 
 1. In Home Assistant (**2026.12.0+**), open **HACS → `⋮` → Custom repositories**.
 2. Add `https://github.com/<OWNER>/<REPO>` with category **Integration**.
-3. Verify **Virtual Button Events** is discovered and shows version `v1.0.0` (or `v0.1.0`).
+3. Verify **HA Event Bridge** is discovered and shows version `v1.0.0` (or `v0.1.0`).
 4. Install it, restart Home Assistant, and confirm the integration appears under **Settings → Devices & Services → Add Integration**.
 
 ---
@@ -90,7 +90,7 @@ Assuming `manifest.json` and `pyproject.toml` are set to `0.1.0` (or `1.0.0`):
 ## Subsequent Releases (GitHub Flow)
 
 1. Branch from `main`: `git checkout -b chore/release-0.2.0`
-2. Bump `version` in **both** `custom_components/virtual_button_events/manifest.json` and `pyproject.toml`.
+2. Bump `version` in **both** `custom_components/ha_event_bridge/manifest.json` and `pyproject.toml`.
 3. Verify: `python scripts/check_version.py --tag v0.2.0`
 4. Open a PR, wait for green CI, and **squash merge** into `main`.
 5. Pull `main`, tag, and push:

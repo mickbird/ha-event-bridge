@@ -1,7 +1,7 @@
 {
   "config": {
     "abort": {
-      "already_configured": "Cet appareil est déjà configuré dans Virtual Button Events.",
+      "already_configured": "Cet appareil est déjà configuré dans HA Event Bridge.",
       "no_devices_found": "Aucun appareil existant éligible n'a été trouvé dans Home Assistant."
     },
     "error": {
@@ -60,7 +60,7 @@
     },
     "step": {
       "init": {
-        "title": "Options Virtual Button Events",
+        "title": "Options HA Event Bridge",
         "data": {
           "mqtt_base_topic": "Topic de base MQTT / Zigbee2MQTT",
           "mqtt_topic": "Surcharge du topic MQTT de l'appareil",

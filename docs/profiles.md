@@ -1,6 +1,6 @@
 # Declarative Device Profiles
 
-Profiles live in `custom_components/virtual_button_events/profiles/` as YAML files (JSON is also supported by `ProfileManager`). Adding a new device requires **no Python changes** when an existing handler (`action_mapper` or `directional_hold`) covers its signal pattern.
+Profiles live in `custom_components/ha_event_bridge/profiles/` as YAML files (JSON is also supported by `ProfileManager`). Adding a new device requires **no Python changes** when an existing handler (`action_mapper` or `directional_hold`) covers its signal pattern.
 
 ## Schema Reference
 

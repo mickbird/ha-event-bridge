@@ -1,6 +1,6 @@
 # Architecture Overview
 
-Virtual Button Events separates declarative device definitions, source adapters, reusable event handlers, hardware safety, persistence, and Home Assistant entity integration into distinct modules.
+HA Event Bridge separates declarative device definitions, source adapters, reusable event handlers, hardware safety, persistence, and Home Assistant entity integration into distinct modules.
 
 ## Components
 
@@ -13,7 +13,7 @@ Virtual Button Events separates declarative device definitions, source adapters,
 | Handler Manager | `handlers/` | Instantiates reusable event handlers (`action_mapper`, `directional_hold`), groups stateful inputs sharing stop signals, handles deduplication/timeouts/disconnect resets, and cleans up on reload/removal. |
 | Event Publisher | `event_publisher.py` | Validates every event against HA 2026.12 `ButtonEventType` rules and entity declarations, rejects deprecated types/attributes, and dispatches events independently per input entity. |
 | Persistence Manager | `persistence.py` | Wraps `homeassistant.helpers.storage.Store` for device records, manual profiles, hardware setting snapshots, and pending restoration operations. |
-| Event Platform | `event.py` | Implements `VirtualButtonEventEntity` (`EventEntity`, `EventDeviceClass.BUTTON`, `RestoreEntity`) subscribing to `EventPublisher` and `DeviceManager` availability. |
+| Event Platform | `event.py` | Implements `HaEventBridgeEventEntity` (`EventEntity`, `EventDeviceClass.BUTTON`, `RestoreEntity`) subscribing to `EventPublisher` and `DeviceManager` availability. |
 | Config / Options Flow | `config_flow.py` | Guides users through device selection, profile auto-matching, generic manual profile editing, explicit hardware configuration review/confirmation, and options tuning (HA 2026.12 read-only `OptionsFlow.config_entry`). |
 
 ## Dependency Direction

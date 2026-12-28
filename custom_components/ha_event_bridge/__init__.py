@@ -1,4 +1,4 @@
-"""Virtual Button Events integration entry point (Home Assistant 2026.12)."""
+"""HA Event Bridge integration entry point (Home Assistant 2026.12)."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 @dataclass
-class VirtualButtonRuntimeData:
+class HaEventBridgeRuntimeData:
     """Typed runtime data stored on `ConfigEntry.runtime_data`."""
 
     device: DeviceContext
@@ -57,7 +57,7 @@ class VirtualButtonRuntimeData:
     hardware_config: HardwareConfigManager
 
 
-type VirtualButtonEventsConfigEntry = ConfigEntry[VirtualButtonRuntimeData]
+type HaEventBridgeConfigEntry = ConfigEntry[HaEventBridgeRuntimeData]
 
 
 async def async_get_shared_persistence(hass: HomeAssistant) -> PersistenceManager:
@@ -86,9 +86,9 @@ async def async_get_shared_profile_manager(hass: HomeAssistant) -> ProfileManage
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: VirtualButtonEventsConfigEntry,
+    entry: HaEventBridgeConfigEntry,
 ) -> bool:
-    """Set up a Virtual Button Events device entry from config entry."""
+    """Set up a HA Event Bridge device entry from config entry."""
     device_id: str = entry.data[CONF_DEVICE_ID]
     device = build_device_context(hass, device_id)
     if device is None:
@@ -163,7 +163,7 @@ async def async_setup_entry(
     )
     hardware_config = HardwareConfigManager(persistence)
 
-    entry.runtime_data = VirtualButtonRuntimeData(
+    entry.runtime_data = HaEventBridgeRuntimeData(
         device=device,
         profile=profile,
         profile_manager=profile_manager,
@@ -198,10 +198,10 @@ async def async_setup_entry(
 
 async def async_unload_entry(
     hass: HomeAssistant,
-    entry: VirtualButtonEventsConfigEntry,
+    entry: HaEventBridgeConfigEntry,
 ) -> bool:
-    """Unload a Virtual Button Events entry and clean up all listeners/handlers."""
-    runtime: VirtualButtonRuntimeData | None = getattr(entry, "runtime_data", None)
+    """Unload a HA Event Bridge entry and clean up all listeners/handlers."""
+    runtime: HaEventBridgeRuntimeData | None = getattr(entry, "runtime_data", None)
     if runtime is not None:
         await runtime.source_manager.async_stop()
         runtime.handler_manager.cleanup()
@@ -212,7 +212,7 @@ async def async_unload_entry(
 
 async def async_reload_entry(
     hass: HomeAssistant,
-    entry: VirtualButtonEventsConfigEntry,
+    entry: HaEventBridgeConfigEntry,
 ) -> None:
     """Reload config entry cleanly when options change."""
     await hass.config_entries.async_reload(entry.entry_id)
@@ -220,7 +220,7 @@ async def async_reload_entry(
 
 async def async_remove_entry(
     hass: HomeAssistant,
-    entry: VirtualButtonEventsConfigEntry,
+    entry: HaEventBridgeConfigEntry,
 ) -> None:
     """Handle device removal: remove only own entities and restore hardware safely."""
     device_id: str | None = entry.data.get(CONF_DEVICE_ID)
@@ -235,7 +235,7 @@ async def async_remove_entry(
     # Restore hardware configuration if snapshots exist for this device.
     snapshots = persistence.get_device_snapshots(device_id)
     if snapshots:
-        runtime: VirtualButtonRuntimeData | None = getattr(entry, "runtime_data", None)
+        runtime: HaEventBridgeRuntimeData | None = getattr(entry, "runtime_data", None)
         adapters = runtime.source_manager.hardware_adapters if runtime is not None else {}
         if not adapters:
             # Build minimal MQTT/Z2M adapter if snapshots exist during cold removal.

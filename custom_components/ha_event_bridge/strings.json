@@ -1,7 +1,7 @@
 {
   "config": {
     "abort": {
-      "already_configured": "This device is already configured in Virtual Button Events.",
+      "already_configured": "This device is already configured in HA Event Bridge.",
       "no_devices_found": "No eligible existing devices were found in Home Assistant."
     },
     "error": {
@@ -50,7 +50,7 @@
       },
       "summary": {
         "title": "Confirm virtual event entities",
-        "description": "Ready to create virtual button event entities for {device_name} using profile {profile_name}.\n\nInputs:\n{inputs_summary}\n\nKnown limitations:\n{limitations_summary}"
+        "description": "Ready to create ha-event-bridge entities for {device_name} using profile {profile_name}.\n\nInputs:\n{inputs_summary}\n\nKnown limitations:\n{limitations_summary}"
       }
     }
   },
@@ -60,7 +60,7 @@
     },
     "step": {
       "init": {
-        "title": "Virtual Button Events options",
+        "title": "HA Event Bridge options",
         "data": {
           "mqtt_base_topic": "MQTT / Zigbee2MQTT base topic",
           "mqtt_topic": "Device MQTT topic override",
