@@ -55,13 +55,17 @@ def parse_mqtt_signal_payload(
     ts = time.monotonic() if timestamp is None else timestamp
 
     if not stripped:
-        return None if source_spec.ignore_empty else RawSignal(
-            source_id=source_spec.id,
-            source_type=source_spec.source_type,
-            value="",
-            timestamp=ts,
-            topic=topic,
-            raw_payload=text,
+        return (
+            None
+            if source_spec.ignore_empty
+            else RawSignal(
+                source_id=source_spec.id,
+                source_type=source_spec.source_type,
+                value="",
+                timestamp=ts,
+                topic=topic,
+                raw_payload=text,
+            )
         )
 
     raw_payload: dict[str, Any] | str = text
@@ -189,9 +193,7 @@ class MqttZ2mSourceAdapter(DataSourceAdapter):
                 if state in ("online", "offline"):
                     on_availability(state == "online")
 
-            unsub_avail = await subscribe_fn(
-                self._hass, avail_topic, _handle_availability, qos=0
-            )
+            unsub_avail = await subscribe_fn(self._hass, avail_topic, _handle_availability, qos=0)
             self._unsubs.append(unsub_avail)
 
     async def async_stop(self) -> None:

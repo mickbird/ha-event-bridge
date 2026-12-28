@@ -74,9 +74,7 @@ def discover_candidate_devices(hass: Any) -> list[DeviceContext]:
     candidates: list[DeviceContext] = []
     for device_entry in dev_reg.devices.values():
         # Skip devices that have no identifiers outside our own domain.
-        native_idents = [
-            pair for pair in device_entry.identifiers if pair[0] != DOMAIN
-        ]
+        native_idents = [pair for pair in device_entry.identifiers if pair[0] != DOMAIN]
         if not native_idents:
             continue
         ctx = build_device_context(hass, device_entry.id)
@@ -95,14 +93,9 @@ def remove_own_entities_for_device(hass: Any, config_entry_id: str, device_id: s
 
     ent_reg = er.async_get(hass)
     removed = 0
-    entries = er.async_entries_for_device(
-        ent_reg, device_id, include_disabled_entities=True
-    )
+    entries = er.async_entries_for_device(ent_reg, device_id, include_disabled_entities=True)
     for entity_entry in list(entries):
-        if (
-            entity_entry.platform == DOMAIN
-            and entity_entry.config_entry_id == config_entry_id
-        ):
+        if entity_entry.platform == DOMAIN and entity_entry.config_entry_id == config_entry_id:
             ent_reg.async_remove(entity_entry.entity_id)
             removed += 1
     _LOGGER.debug(

@@ -177,8 +177,7 @@ class HardwareConfigManager:
             needs_change=True,
             supported=True,
             reason=(
-                f"Change '{spec.setting_path}' from {current_value!r} "
-                f"to {spec.desired_value!r}."
+                f"Change '{spec.setting_path}' from {current_value!r} to {spec.desired_value!r}."
             ),
         )
 

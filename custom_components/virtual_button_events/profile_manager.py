@@ -177,9 +177,7 @@ def _parse_input(
         raise ProfileValidationError(f"{ictx}: 'handler' must be a mapping.")
     handler_type = _require_str(handler_raw, "type", f"{ictx}.handler")
     if handler_type not in SUPPORTED_HANDLER_TYPES:
-        raise ProfileValidationError(
-            f"{ictx}.handler: unsupported handler type '{handler_type}'."
-        )
+        raise ProfileValidationError(f"{ictx}.handler: unsupported handler type '{handler_type}'.")
     handler_params = handler_raw.get("params") or {}
     if not isinstance(handler_params, dict):
         raise ProfileValidationError(f"{ictx}.handler: 'params' must be a mapping.")
@@ -355,10 +353,7 @@ def score_profile_match(profile: DeviceProfile, device: DeviceContext) -> int:
         return 0
     criteria = profile.match
     if not (
-        criteria.manufacturers
-        or criteria.models
-        or criteria.model_ids
-        or criteria.integrations
+        criteria.manufacturers or criteria.models or criteria.model_ids or criteria.integrations
     ):
         return 0
 

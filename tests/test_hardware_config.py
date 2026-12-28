@@ -56,9 +56,7 @@ async def test_requires_explicit_confirmation_and_persists_snapshot_before_write
     dev = _zbminir2_device()
 
     # Without explicit user confirmation: ZERO writes allowed!
-    res_unconfirmed = await hw.async_apply_setting(
-        dev, detach_spec, adapter, user_confirmed=False
-    )
+    res_unconfirmed = await hw.async_apply_setting(dev, detach_spec, adapter, user_confirmed=False)
     assert res_unconfirmed.status == HW_STATUS_PENDING
     assert adapter.write_log == []
 

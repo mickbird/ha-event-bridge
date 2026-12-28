@@ -44,9 +44,7 @@ def test_builtin_yaml_profiles_load_and_validate() -> None:
     assert "double pulse" in ext_cfg.allowed_values
     assert "triple pulse" in ext_cfg.allowed_values
     assert all("detach" not in s.setting_path for s in zbdim.hardware_settings)
-    state_action_cfg = next(
-        s for s in zbdim.hardware_settings if s.id == "z2m_state_action_option"
-    )
+    state_action_cfg = next(s for s in zbdim.hardware_settings if s.id == "z2m_state_action_option")
     assert state_action_cfg.writable_via_adapter is False
 
     # ZBMINIR2 exposes 1 physical input (all actions share S1/S2).

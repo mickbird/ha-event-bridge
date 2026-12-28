@@ -26,6 +26,7 @@ def _bootstrap_ha_stubs() -> None:
 
     with contextlib.suppress(ImportError):
         import homeassistant.config_entries  # noqa: F401
+
         return
 
     from enum import StrEnum
@@ -133,6 +134,7 @@ def _bootstrap_ha_stubs() -> None:
     dr_mod.DeviceInfo = FakeDeviceInfo  # type: ignore[attr-defined]
     dr_mod.async_get = lambda h: h.device_registry  # type: ignore[attr-defined]
     er_mod.async_get = lambda h: h.entity_registry  # type: ignore[attr-defined]
+
     def _entries_for_device(
         reg: Any,
         device_id: str,

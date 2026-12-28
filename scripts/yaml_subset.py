@@ -25,8 +25,8 @@ def _strip_comment(line: str) -> str:
             in_single = not in_single
         elif ch == '"' and not in_single:
             in_double = not in_double
-        elif ch == "#" and not in_single and not in_double and (
-            idx == 0 or line[idx - 1].isspace()
+        elif (
+            ch == "#" and not in_single and not in_double and (idx == 0 or line[idx - 1].isspace())
         ):
             return line[:idx].rstrip()
     return line.rstrip()

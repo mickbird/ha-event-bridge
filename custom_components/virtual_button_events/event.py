@@ -99,12 +99,8 @@ class VirtualButtonEventEntity(EventEntity):
     async def async_added_to_hass(self) -> None:
         """Restore state (via EventEntity/RestoreEntity) and attach listeners."""
         await super().async_added_to_hass()
-        self._unsubs.append(
-            self._subscribe_event(self._input_spec.id, self._handle_button_event)
-        )
-        self._unsubs.append(
-            self._subscribe_availability(self._handle_availability_change)
-        )
+        self._unsubs.append(self._subscribe_event(self._input_spec.id, self._handle_button_event))
+        self._unsubs.append(self._subscribe_availability(self._handle_availability_change))
 
     async def async_will_remove_from_hass(self) -> None:
         """Unsubscribe all listeners cleanly on unload, reload, or removal."""

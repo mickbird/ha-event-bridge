@@ -38,9 +38,7 @@ class ActionMapperHandler(EventHandler):
 
         for input_id, input_spec in context.inputs.items():
             for mapping in input_spec.mappings:
-                self._mapping_index.setdefault(mapping.raw_value, []).append(
-                    (input_id, mapping)
-                )
+                self._mapping_index.setdefault(mapping.raw_value, []).append((input_id, mapping))
 
     def handle_signal(self, signal: RawSignal) -> list[EmittedEvent]:
         """Translate a discrete raw signal into zero or more validated button events."""

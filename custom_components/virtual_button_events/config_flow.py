@@ -138,9 +138,7 @@ class VirtualButtonEventsConfigFlow(ConfigFlow, domain=DOMAIN):
         """Return options flow handler (HA 2025.12+/2026.12: no config_entry arg)."""
         return VirtualButtonEventsOptionsFlow()
 
-    async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Step 1: Select an existing physical device from the HA device registry."""
         candidates = discover_candidate_devices(self.hass)
         if not candidates:
@@ -171,9 +169,7 @@ class VirtualButtonEventsConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(CONF_DEVICE_ID): vol.In(device_options),
-                vol.Optional(
-                    CONF_MQTT_BASE_TOPIC, default=DEFAULT_MQTT_BASE_TOPIC
-                ): str,
+                vol.Optional(CONF_MQTT_BASE_TOPIC, default=DEFAULT_MQTT_BASE_TOPIC): str,
             }
         )
         return self.async_show_form(
@@ -210,9 +206,7 @@ class VirtualButtonEventsConfigFlow(ConfigFlow, domain=DOMAIN):
         options[PROFILE_MODE_MANUAL] = "Manual profile editor (custom device)"
 
         default_choice = matched[0].id if matched else PROFILE_MODE_MANUAL
-        suggested_topic = resolve_z2m_device_topic(
-            self._device, base_topic=self._mqtt_base_topic
-        )
+        suggested_topic = resolve_z2m_device_topic(self._device, base_topic=self._mqtt_base_topic)
 
         schema = vol.Schema(
             {
@@ -286,9 +280,7 @@ class VirtualButtonEventsConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Required(
                     "mappings_text",
                     default=(
-                        "single = single_press\n"
-                        "double = multi_press:2\n"
-                        "hold = long_press_start"
+                        "single = single_press\ndouble = multi_press:2\nhold = long_press_start"
                     ),
                 ): str,
                 vol.Optional("topic", default=self._mqtt_topic): str,
@@ -338,9 +330,7 @@ class VirtualButtonEventsConfigFlow(ConfigFlow, domain=DOMAIN):
             summary_lines: list[str] = []
             for plan in self._plans:
                 status_note = plan.reason
-                summary_lines.append(
-                    f"- **{plan.spec.id}** ({plan.spec.priority}): {status_note}"
-                )
+                summary_lines.append(f"- **{plan.spec.id}** ({plan.spec.priority}): {status_note}")
                 if plan.spec.writable_via_adapter and plan.supported and plan.needs_change:
                     schema_dict[vol.Optional(f"apply_{plan.spec.id}", default=False)] = bool
 
@@ -419,12 +409,11 @@ class VirtualButtonEventsConfigFlow(ConfigFlow, domain=DOMAIN):
             )
 
         inputs_text = "\n".join(
-            f"- **{inp.name}**: {', '.join(inp.event_types)}"
-            for inp in self._profile.inputs
+            f"- **{inp.name}**: {', '.join(inp.event_types)}" for inp in self._profile.inputs
         )
-        limitations_text = "\n".join(
-            f"- {lim}" for lim in self._profile.limitations
-        ) or "- None documented."
+        limitations_text = (
+            "\n".join(f"- {lim}" for lim in self._profile.limitations) or "- None documented."
+        )
 
         return self.async_show_form(
             step_id="summary",
@@ -441,9 +430,7 @@ class VirtualButtonEventsConfigFlow(ConfigFlow, domain=DOMAIN):
 class VirtualButtonEventsOptionsFlow(OptionsFlow):
     """Options flow for tuning Virtual Button Events entries (HA 2026.12 compliant)."""
 
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Edit topic override, dedup window, hold timeout, and removal restoration."""
         errors: dict[str, str] = {}
         entry = self.config_entry
@@ -496,9 +483,7 @@ class VirtualButtonEventsOptionsFlow(OptionsFlow):
             ): str,
             vol.Optional(
                 CONF_MQTT_TOPIC,
-                default=entry.options.get(
-                    CONF_MQTT_TOPIC, entry.data.get(CONF_MQTT_TOPIC, "")
-                ),
+                default=entry.options.get(CONF_MQTT_TOPIC, entry.data.get(CONF_MQTT_TOPIC, "")),
             ): str,
             vol.Optional(
                 CONF_DEDUP_WINDOW_MS,
