@@ -123,7 +123,7 @@ async def test_multi_source_single_device_and_reload_cleanup() -> None:
     assert len(sm.adapters) == 2
 
     # Start HA event bus adapter directly (avoid needing live mqtt component in FakeHass)
-    bus_adapter = [a for a in sm.adapters if a.source_id == "src_bus"][0]
+    bus_adapter = next(a for a in sm.adapters if a.source_id == "src_bus")
     await bus_adapter.async_start(hm.handle_signal)
     hass.bus.fire("custom_button_event", {"device_id": "multi_dev", "action": "press"})
     assert seen == ["single_press"]

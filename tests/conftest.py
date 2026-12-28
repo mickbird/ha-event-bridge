@@ -11,7 +11,7 @@ import sys
 import types
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -77,8 +77,8 @@ def _bootstrap_ha_stubs() -> None:
         LONG_PRESS_END = "long_press_end"
 
     class EventEntity:
-        _attr_event_types: list[str] = []
-        extra_state_attributes: dict[str, Any] = {}
+        _attr_event_types: ClassVar[list[str]] = []
+        extra_state_attributes: ClassVar[dict[str, Any]] = {}
 
         def __init__(self) -> None:
             self._triggered: list[tuple[str, dict[str, Any]]] = []

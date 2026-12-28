@@ -35,8 +35,8 @@ class EventHandler(ABC):
     def handle_signal(self, signal: RawSignal) -> list[EmittedEvent]:
         """Process a raw signal and return emitted events (also published via context)."""
 
-    def on_disconnect(self) -> None:
+    def on_disconnect(self) -> None:  # noqa: B027
         """Reset transient interaction state when the device disconnects or goes offline."""
 
-    def on_cleanup(self) -> None:
+    def on_cleanup(self) -> None:  # noqa: B027
         """Release timers and transient state during unload/reload/removal."""

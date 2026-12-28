@@ -48,7 +48,7 @@ async def test_requires_explicit_confirmation_and_persists_snapshot_before_write
     mgr = make_profile_manager()
     profile = mgr.get_profile("sonoff_zbminir2")
     assert profile is not None
-    detach_spec = [s for s in profile.hardware_settings if s.id == "detach_relay_mode"][0]
+    detach_spec = next(s for s in profile.hardware_settings if s.id == "detach_relay_mode")
 
     persistence, store = await make_persistence()
     hw = HardwareConfigManager(persistence)
@@ -81,7 +81,7 @@ async def test_post_write_verification_catches_zb2gs_revert_bug() -> None:
     mgr = make_profile_manager()
     profile = mgr.get_profile("sonoff_mini_zb2gs")
     assert profile is not None
-    ch1_spec = [s for s in profile.hardware_settings if s.id == "detach_relay_outlet1"][0]
+    ch1_spec = next(s for s in profile.hardware_settings if s.id == "detach_relay_outlet1")
 
     persistence, _ = await make_persistence()
     hw = HardwareConfigManager(persistence)
@@ -110,8 +110,8 @@ async def test_independent_channel_configuration_and_restoration() -> None:
     mgr = make_profile_manager()
     profile = mgr.get_profile("sonoff_mini_zb2gs")
     assert profile is not None
-    ch1_spec = [s for s in profile.hardware_settings if s.id == "detach_relay_outlet1"][0]
-    ch2_spec = [s for s in profile.hardware_settings if s.id == "detach_relay_outlet2"][0]
+    ch1_spec = next(s for s in profile.hardware_settings if s.id == "detach_relay_outlet1")
+    ch2_spec = next(s for s in profile.hardware_settings if s.id == "detach_relay_outlet2")
 
     persistence, _ = await make_persistence()
     hw = HardwareConfigManager(persistence)
@@ -150,7 +150,7 @@ async def test_conflict_detection_never_overwrites_manual_user_change() -> None:
     mgr = make_profile_manager()
     profile = mgr.get_profile("sonoff_zbminir2")
     assert profile is not None
-    trig_spec = [s for s in profile.hardware_settings if s.id == "external_trigger_mode"][0]
+    trig_spec = next(s for s in profile.hardware_settings if s.id == "external_trigger_mode")
 
     persistence, _ = await make_persistence()
     hw = HardwareConfigManager(persistence)
@@ -177,7 +177,7 @@ async def test_pending_restoration_survives_restart_and_retries() -> None:
     mgr = make_profile_manager()
     profile = mgr.get_profile("sonoff_zbminir2")
     assert profile is not None
-    detach_spec = [s for s in profile.hardware_settings if s.id == "detach_relay_mode"][0]
+    detach_spec = next(s for s in profile.hardware_settings if s.id == "detach_relay_mode")
 
     persistence, store = await make_persistence()
     hw = HardwareConfigManager(persistence)
@@ -213,7 +213,7 @@ async def test_keep_settings_on_remove_skips_restore() -> None:
     mgr = make_profile_manager()
     profile = mgr.get_profile("sonoff_zbminir2")
     assert profile is not None
-    detach_spec = [s for s in profile.hardware_settings if s.id == "detach_relay_mode"][0]
+    detach_spec = next(s for s in profile.hardware_settings if s.id == "detach_relay_mode")
 
     persistence, _ = await make_persistence()
     hw = HardwareConfigManager(persistence)

@@ -38,13 +38,15 @@ def test_builtin_yaml_profiles_load_and_validate() -> None:
     zbdim = profiles["sonoff_mini_zbdim"]
     assert len(zbdim.inputs) == 1
     assert zbdim.inputs[0].event_types == ("single_press",)
-    ext_cfg = [s for s in zbdim.hardware_settings if s.id == "external_trigger_mode"][0]
+    ext_cfg = next(s for s in zbdim.hardware_settings if s.id == "external_trigger_mode")
     assert "following(on)" not in ext_cfg.allowed_values
     assert "following(off)" not in ext_cfg.allowed_values
     assert "double pulse" in ext_cfg.allowed_values
     assert "triple pulse" in ext_cfg.allowed_values
     assert all("detach" not in s.setting_path for s in zbdim.hardware_settings)
-    state_action_cfg = [s for s in zbdim.hardware_settings if s.id == "z2m_state_action_option"][0]
+    state_action_cfg = next(
+        s for s in zbdim.hardware_settings if s.id == "z2m_state_action_option"
+    )
     assert state_action_cfg.writable_via_adapter is False
 
     # ZBMINIR2 exposes 1 physical input (all actions share S1/S2).

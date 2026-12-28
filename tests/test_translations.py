@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from scripts.check_version import validate_metadata  # noqa: E402
+from scripts.check_version import validate_metadata
 from tests.conftest import ROOT, make_profile_manager
 
 COMP_DIR = ROOT / "custom_components" / "virtual_button_events"
