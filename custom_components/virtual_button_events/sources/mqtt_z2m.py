@@ -72,7 +72,10 @@ def parse_mqtt_signal_payload(
             decoded = json.loads(stripped)
         except json.JSONDecodeError:
             # Support attribute subtopic payloads (e.g. z2m `<name>/action` -> "toggle")
-            if source_spec.topic_suffix and source_spec.topic_suffix.strip("/") == source_spec.json_key:
+            if (
+                source_spec.topic_suffix
+                and source_spec.topic_suffix.strip("/") == source_spec.json_key
+            ):
                 extracted = stripped
             else:
                 _LOGGER.debug(

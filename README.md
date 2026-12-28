@@ -1,11 +1,9 @@
 # Virtual Button Events
 
-[![CI](https://github.com/example/ha-event-bridge/actions/workflows/ci.yaml/badge.svg)](https://github.com/example/ha-event-bridge/actions/workflows/ci.yaml)
-[![Release](https://github.com/example/ha-event-bridge/actions/workflows/release.yaml/badge.svg)](https://github.com/example/ha-event-bridge/actions/workflows/release.yaml)
-[![Latest Release](https://img.shields.io/github/v/release/example/ha-event-bridge)](https://github.com/example/ha-event-bridge/releases/latest)
+[![CI](https://github.com/mickbird/ha-event-bridge/actions/workflows/ci.yaml/badge.svg)](https://github.com/mickbird/ha-event-bridge/actions/workflows/ci.yaml)
+[![Release](https://github.com/mickbird/ha-event-bridge/actions/workflows/release.yaml/badge.svg)](https://github.com/mickbird/ha-event-bridge/actions/workflows/release.yaml)
+[![Latest Release](https://img.shields.io/github/v/release/mickbird/ha-event-bridge)](https://github.com/mickbird/ha-event-bridge/releases/latest)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://www.hacs.xyz/)
-
-> **Note:** Replace `example/ha-event-bridge` in the badges above, in `manifest.json`, and in the HACS installation URL below with your actual GitHub `<OWNER>/<REPO>` before publishing your first release. See [First Release Guide](docs/first_release.md).
 
 **Virtual Button Events** is a HACS-compatible custom integration for **Home Assistant 2026.12** that exposes physical buttons and switches from existing devices as standard Home Assistant `event` entities (`EventDeviceClass.BUTTON`) using declarative YAML profiles and reusable event handlers.
 
@@ -50,7 +48,7 @@ This repository is distributed exclusively as a **HACS Custom Repository**.
 
 1. Open **HACS** in Home Assistant.
 2. Open the menu (`⋮`) in the top-right corner and select **Custom repositories**.
-3. Paste the GitHub URL of this repository: `https://github.com/example/ha-event-bridge`
+3. Paste the GitHub URL of this repository: `https://github.com/mickbird/ha-event-bridge`
 4. Under **Category**, select **Integration**.
 5. Click **Add**, then search for **Virtual Button Events** and click **Download**.
 6. Restart Home Assistant.
@@ -89,7 +87,7 @@ This repository is distributed exclusively as a **HACS Custom Repository**.
 If you encounter a bug, unexpected device payload, or hardware validation mismatch:
 
 1. Check the [Hardware Validation Checklist](docs/hardware_validation.md) and [Supported Devices](docs/supported_devices.md) to verify known limitations.
-2. Open an issue on [GitHub Issues](https://github.com/example/ha-event-bridge/issues).
+2. Open an issue on [GitHub Issues](https://github.com/mickbird/ha-event-bridge/issues).
 3. Include:
    - Home Assistant version and integration version (`manifest.json`).
    - Device manufacturer, exact `model_id`, and firmware version (`sw_version`).

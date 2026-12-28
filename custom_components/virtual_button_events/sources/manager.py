@@ -58,7 +58,10 @@ class DataSourceManager:
             if adapter is not None:
                 self._adapters.append(adapter)
 
-            if spec.source_type == SOURCE_TYPE_MQTT_Z2M and SOURCE_TYPE_MQTT_Z2M not in self._hw_adapters:
+            if (
+                spec.source_type == SOURCE_TYPE_MQTT_Z2M
+                and SOURCE_TYPE_MQTT_Z2M not in self._hw_adapters
+            ):
                 self._hw_adapters[SOURCE_TYPE_MQTT_Z2M] = MqttZ2mHardwareAdapter(
                     self._hass,
                     override.get("topic") or device_topic,

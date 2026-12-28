@@ -68,9 +68,13 @@ class ActionMapperHandler(EventHandler):
                 continue
 
             # Enforce firmware constraint when device firmware is known.
-            if mapping.min_firmware and version_gte(self._context.sw_version, mapping.min_firmware) is False:
+            if (
+                mapping.min_firmware
+                and version_gte(self._context.sw_version, mapping.min_firmware) is False
+            ):
                 _LOGGER.debug(
-                    "Skipping mapping '%s' -> '%s' on device '%s': requires firmware >= %s (current: %s).",
+                    "Skipping mapping '%s' -> '%s' on device '%s': "
+                    "requires firmware >= %s (current: %s).",
                     raw_key,
                     mapping.event_type,
                     self._context.device_id,

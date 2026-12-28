@@ -25,9 +25,10 @@ def _strip_comment(line: str) -> str:
             in_single = not in_single
         elif ch == '"' and not in_single:
             in_double = not in_double
-        elif ch == "#" and not in_single and not in_double:
-            if idx == 0 or line[idx - 1].isspace():
-                return line[:idx].rstrip()
+        elif ch == "#" and not in_single and not in_double and (
+            idx == 0 or line[idx - 1].isspace()
+        ):
+            return line[:idx].rstrip()
     return line.rstrip()
 
 
@@ -48,12 +49,12 @@ def _parse_scalar(raw: str) -> Any:
         return inner.replace('\\"', '"').replace("\\\\", "\\")
     if len(val) >= 2 and val[0] == "'" and val[-1] == "'":
         return val[1:-1].replace("''", "'")
-    try:
+    import contextlib
+
+    with contextlib.suppress(ValueError):
         if val.startswith(("0x", "-0x")):
             return int(val, 16)
         return int(val)
-    except ValueError:
-        pass
     try:
         return float(val)
     except ValueError:
@@ -68,12 +69,16 @@ def _split_key_value(content: str) -> tuple[str, str]:
             in_single = not in_single
         elif ch == '"' and not in_single:
             in_double = not in_double
-        elif ch == ":" and not in_single and not in_double:
-            if idx + 1 == len(content) or content[idx + 1].isspace():
-                key_raw = content[:idx].strip()
-                key = str(_parse_scalar(key_raw))
-                rest = content[idx + 1 :].strip()
-                return key, rest
+        elif (
+            ch == ":"
+            and not in_single
+            and not in_double
+            and (idx + 1 == len(content) or content[idx + 1].isspace())
+        ):
+            key_raw = content[:idx].strip()
+            key = str(_parse_scalar(key_raw))
+            rest = content[idx + 1 :].strip()
+            return key, rest
     raise ValueError(f"Expected 'key: value' mapping entry, got: {content!r}")
 
 

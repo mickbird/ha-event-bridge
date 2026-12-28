@@ -85,7 +85,15 @@ async def test_fixture_replay_sonoff_zbminir2() -> None:
     res = await _replay_fixture(
         "sonoff_zbminir2",
         "sonoff_zbminir2_mqtt.json",
-        ["toggle", "double_click", "long_press", "switch_on", "switch_off", "unknown_action", "empty_action_clear"],
+        [
+            "toggle",
+            "double_click",
+            "long_press",
+            "switch_on",
+            "switch_off",
+            "unknown_action",
+            "empty_action_clear",
+        ],
         "1.1.0",
     )
     assert [e for e, _ in res["channel_1"]] == [
@@ -125,8 +133,16 @@ async def test_fixture_replay_ikea_e1743() -> None:
         ],
         "2.3.079",
     )
-    assert [e for e, _ in res["button_on"]] == ["single_press", "long_press_start", "long_press_end"]
-    assert [e for e, _ in res["button_off"]] == ["single_press", "long_press_start", "long_press_end"]
+    assert [e for e, _ in res["button_on"]] == [
+        "single_press",
+        "long_press_start",
+        "long_press_end",
+    ]
+    assert [e for e, _ in res["button_off"]] == [
+        "single_press",
+        "long_press_start",
+        "long_press_end",
+    ]
 
 
 def test_device_registry_association_and_selective_entity_removal() -> None:
@@ -149,7 +165,10 @@ def test_device_registry_association_and_selective_entity_removal() -> None:
     hass = FakeHass(
         devices=[dev_entry],
         entities=[native_sw1, native_sw2, virtual_ev1, virtual_ev2, unrelated],
-        config_entries=[FakeConfigEntry("mqtt_entry_1", "mqtt"), FakeConfigEntry("vbe_entry_1", DOMAIN)],
+        config_entries=[
+            FakeConfigEntry("mqtt_entry_1", "mqtt"),
+            FakeConfigEntry("vbe_entry_1", DOMAIN),
+        ],
     )
     install_ha_registry_stubs(hass)
 
@@ -159,7 +178,7 @@ def test_device_registry_association_and_selective_entity_removal() -> None:
     assert ctx is not None
     assert "mqtt" in ctx.integrations
 
-    # DeviceInfo uses ONLY existing native identifiers — never creates duplicates or alters metadata!
+    # DeviceInfo uses ONLY existing native identifiers - never creates duplicates.
     info = build_existing_device_info(ctx)
     assert info == {"identifiers": {("mqtt", "zigbee2mqtt_0x00158d0001")}}
 

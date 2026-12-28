@@ -43,7 +43,7 @@
       },
       "review_hardware": {
         "title": "Vérifier les modifications matérielles",
-        "description": "Le profil « {profile_name} » pour « {device_name} » définit les paramètres matériels suivants. Les valeurs d'origine sont sauvegardées avant toute écriture et restaurées lors de la suppression sauf choix contraire.\n\n{settings_summary}",
+        "description": "Le profil {profile_name} pour {device_name} définit les paramètres matériels suivants. Les valeurs d'origine sont sauvegardées avant toute écriture et restaurées lors de la suppression sauf choix contraire.\n\n{settings_summary}",
         "data": {
           "restore_on_remove": "Restaurer les paramètres matériels d'origine lors de la suppression"
         }

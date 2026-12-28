@@ -184,7 +184,8 @@ async def test_pending_restoration_survives_restart_and_retries() -> None:
     adapter = FakeHardwareAdapter({"detach_relay_mode": False})
     dev = _zbminir2_device()
 
-    assert (await hw.async_apply_setting(dev, detach_spec, adapter, user_confirmed=True)).status == HW_STATUS_APPLIED
+    applied = await hw.async_apply_setting(dev, detach_spec, adapter, user_confirmed=True)
+    assert applied.status == HW_STATUS_APPLIED
 
     # Device goes offline during removal -> queued persistently
     adapter.fail_read = True
@@ -199,7 +200,9 @@ async def test_pending_restoration_survives_restart_and_retries() -> None:
 
     # Device comes back online -> retry succeeds and clears queue!
     adapter.fail_read = False
-    retried = await hw2.async_retry_pending_restorations({dev.device_id: {SOURCE_TYPE_MQTT_Z2M: adapter}})
+    retried = await hw2.async_retry_pending_restorations(
+        {dev.device_id: {SOURCE_TYPE_MQTT_Z2M: adapter}}
+    )
     assert len(retried) == 1
     assert retried[0].status == HW_STATUS_RESTORED
     assert adapter.state["detach_relay_mode"] is False

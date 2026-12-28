@@ -103,7 +103,7 @@ class HardwareConfigManager:
         spec: HardwareSettingSpec,
         adapter: HardwareConfigAdapter | None,
     ) -> SettingPlan:
-        """Steps 1–2: Read current value and verify model/firmware support."""
+        """Steps 1-2: Read current value and verify model/firmware support."""
         # Step 2a: Firmware constraint check
         if spec.min_firmware:
             fw_ok = version_gte(device.sw_version, spec.min_firmware)
@@ -190,7 +190,7 @@ class HardwareConfigManager:
         *,
         user_confirmed: bool,
     ) -> SettingOperationResult:
-        """Steps 3–6: Snapshot original, require confirmation, write, verify."""
+        """Steps 3-6: Snapshot original, require confirmation, write, verify."""
         if not user_confirmed:
             _LOGGER.info(
                 "Skipping hardware setting '%s' on device '%s': user confirmation not granted.",
@@ -419,7 +419,7 @@ class HardwareConfigManager:
                 error=error,
             )
 
-        # Already back to original value — clean up snapshot.
+        # Already back to original value - clean up snapshot.
         if values_equal(current_value, snapshot.original_value):
             snapshot.status = HW_STATUS_RESTORED
             snapshot.last_verified_value = current_value

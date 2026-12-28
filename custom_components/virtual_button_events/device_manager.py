@@ -36,7 +36,7 @@ def build_device_context(
             if cfg_entry is not None and cfg_entry.domain != DOMAIN:
                 integrations.add(cfg_entry.domain)
 
-    # Preserve ONLY existing native identifiers — never inject a custom domain identifier
+    # Preserve ONLY existing native identifiers - never inject a custom domain identifier
     # that could conflict or create a duplicate device registry entry.
     native_identifiers = frozenset(
         (domain, ident) for domain, ident in device_entry.identifiers if domain != DOMAIN
@@ -95,7 +95,10 @@ def remove_own_entities_for_device(hass: Any, config_entry_id: str, device_id: s
 
     ent_reg = er.async_get(hass)
     removed = 0
-    for entity_entry in list(er.async_entries_for_device(ent_reg, device_id, include_disabled_entities=True)):
+    entries = er.async_entries_for_device(
+        ent_reg, device_id, include_disabled_entities=True
+    )
+    for entity_entry in list(entries):
         if (
             entity_entry.platform == DOMAIN
             and entity_entry.config_entry_id == config_entry_id

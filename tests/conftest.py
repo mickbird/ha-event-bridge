@@ -22,11 +22,11 @@ def _bootstrap_ha_stubs() -> None:
     """Install minimal HA 2026.12 stubs when running tests outside Home Assistant."""
     if "homeassistant.config_entries" in sys.modules:
         return
-    try:
+    import contextlib
+
+    with contextlib.suppress(ImportError):
         import homeassistant.config_entries  # noqa: F401
         return
-    except ImportError:
-        pass
 
     from enum import StrEnum
 
@@ -90,7 +90,11 @@ def _bootstrap_ha_stubs() -> None:
         async def async_will_remove_from_hass(self) -> None:
             return None
 
-        def _trigger_event(self, event_type: str, event_attributes: dict[str, Any] | None = None) -> None:
+        def _trigger_event(
+            self,
+            event_type: str,
+            event_attributes: dict[str, Any] | None = None,
+        ) -> None:
             if event_type not in self._attr_event_types:
                 raise ValueError(f"Invalid event_type '{event_type}'")
             if not hasattr(self, "_triggered"):
@@ -129,9 +133,14 @@ def _bootstrap_ha_stubs() -> None:
     dr_mod.DeviceInfo = FakeDeviceInfo  # type: ignore[attr-defined]
     dr_mod.async_get = lambda h: h.device_registry  # type: ignore[attr-defined]
     er_mod.async_get = lambda h: h.entity_registry  # type: ignore[attr-defined]
-    er_mod.async_entries_for_device = lambda r, d, include_disabled_entities=False: [  # type: ignore[attr-defined]
-        e for e in r.entities.values() if e.device_id == d
-    ]
+    def _entries_for_device(
+        reg: Any,
+        device_id: str,
+        include_disabled_entities: bool = False,
+    ) -> list[Any]:
+        return [e for e in reg.entities.values() if e.device_id == device_id]
+
+    er_mod.async_entries_for_device = _entries_for_device  # type: ignore[attr-defined]
     ep_mod.AddEntitiesCallback = Any  # type: ignore[attr-defined]
     storage_mod.Store = Store  # type: ignore[attr-defined]
 
@@ -202,7 +211,9 @@ class MemoryStore:
         self.data = copy.deepcopy(data)
 
 
-async def make_persistence(initial: dict[str, Any] | None = None) -> tuple[PersistenceManager, MemoryStore]:
+async def make_persistence(
+    initial: dict[str, Any] | None = None,
+) -> tuple[PersistenceManager, MemoryStore]:
     """Create a loaded PersistenceManager backed by MemoryStore."""
     store = MemoryStore(initial)
     mgr = PersistenceManager(store)
@@ -251,7 +262,8 @@ class FakeHardwareAdapter:
             raise RuntimeError("write rejected")
         if setting_path in self.revert_paths:
             # Simulate firmware bug reverting the write (e.g. MINI-ZB2GS v1.1.2)
-            _deep_merge(self.state, set_nested_payload(setting_path, self.revert_paths[setting_path]))
+            reverted = set_nested_payload(setting_path, self.revert_paths[setting_path])
+            _deep_merge(self.state, reverted)
             return
         _deep_merge(self.state, set_nested_payload(setting_path, value))
 

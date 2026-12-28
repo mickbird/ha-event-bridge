@@ -28,8 +28,8 @@ from .const import (
     DOMAIN,
     HANDLER_ACTION_MAPPER,
     HANDLER_DIRECTIONAL_HOLD,
-    HW_STATUS_APPLIED,
     HW_STATUS_ALREADY_SET,
+    HW_STATUS_APPLIED,
     PROFILE_MODE_AUTO,
     PROFILE_MODE_MANUAL,
     SOURCE_TYPE_HA_ATTRIBUTE,
@@ -285,7 +285,11 @@ class VirtualButtonEventsConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Required("input_name", default="Button 1"): str,
                 vol.Required(
                     "mappings_text",
-                    default="single = single_press\ndouble = multi_press:2\nhold = long_press_start",
+                    default=(
+                        "single = single_press\n"
+                        "double = multi_press:2\n"
+                        "hold = long_press_start"
+                    ),
                 ): str,
                 vol.Optional("topic", default=self._mqtt_topic): str,
                 vol.Optional("json_key", default="action"): str,
@@ -410,7 +414,7 @@ class VirtualButtonEventsConfigFlow(ConfigFlow, domain=DOMAIN):
                 data[CONF_MANUAL_PROFILE] = self._manual_profile_dict
 
             return self.async_create_entry(
-                title=f"{self._device.name} — {self._profile.name}",
+                title=f"{self._device.name} - {self._profile.name}",
                 data=data,
             )
 

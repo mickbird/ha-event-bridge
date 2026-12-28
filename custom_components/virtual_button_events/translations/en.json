@@ -43,7 +43,7 @@
       },
       "review_hardware": {
         "title": "Review hardware configuration changes",
-        "description": "Profile '{profile_name}' for '{device_name}' defines the following hardware settings. Original values are persisted before any write and restored on removal unless you opt out.\n\n{settings_summary}",
+        "description": "Profile {profile_name} for {device_name} defines the following hardware settings. Original values are persisted before any write and restored on removal unless you opt out.\n\n{settings_summary}",
         "data": {
           "restore_on_remove": "Restore original hardware settings when removing this device"
         }

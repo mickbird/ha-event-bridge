@@ -4,13 +4,17 @@
   "after_dependencies": [
     "mqtt"
   ],
+  "categories": [
+    "helpers",
+    "plugs_switches"
+  ],
   "codeowners": [
-    "@virtual-button-events"
+    "@mickbird"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/example/ha-event-bridge",
+  "documentation": "https://github.com/mickbird/ha-event-bridge",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/example/ha-event-bridge/issues",
+  "issue_tracker": "https://github.com/mickbird/ha-event-bridge/issues",
   "requirements": [],
   "version": "1.0.0"
 }

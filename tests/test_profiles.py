@@ -143,7 +143,7 @@ def test_device_matching_all_four_models() -> None:
         model_id="MINI-ZB2GS-L",
         sw_version="1.0.0",
     )
-    # Only exact model_id / exact model match should succeed; substring 'MINI-ZB2GS' in 'MINI-ZB2GS-L'
+    # Only exact model_id / exact model match should succeed (MINI-ZB2GS-L must not match).
     # is caught here if we verify! Let's assert carefully.
     matched_ids = [p.id for p in mgr.match_device(unverified_l)]
     assert matched_ids == [], f"MINI-ZB2GS-L should not auto-match MINI-ZB2GS, got {matched_ids}"

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 from scripts.check_version import validate_metadata  # noqa: E402
 from tests.conftest import ROOT, make_profile_manager
@@ -59,7 +58,9 @@ def test_translations_parity_and_profile_keys() -> None:
             assert inp.translation_key in event_translations, (
                 f"Missing translation_key '{inp.translation_key}' for {profile.id}"
             )
-            state_labels = event_translations[inp.translation_key]["state_attributes"]["event_type"]["state"]
+            state_labels = event_translations[inp.translation_key]["state_attributes"][
+                "event_type"
+            ]["state"]
             for et in inp.event_types:
                 assert et in state_labels, (
                     f"Missing event_type label '{et}' under '{inp.translation_key}'"
