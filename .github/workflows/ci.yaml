@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Code Quality (Ruff & Syntax)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        # Pin to full commit SHA after pushing to GitHub (see docs/ci_cd.md).
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install linting tools
+        run: python -m pip install --upgrade pip && python -m pip install "ruff>=0.11"
+
+      - name: Check Python syntax
+        run: python -m compileall -q custom_components tests scripts
+
+      - name: Run Ruff lint
+        run: ruff check custom_components tests scripts
+
+      - name: Check Ruff formatting
+        run: ruff format --check custom_components tests scripts
+
+      - name: Verify version and HACS metadata consistency
+        run: python scripts/check_version.py
+
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.12: matches project requires-python baseline & offline runner.
+        # 3.14: official runtime for Home Assistant 2026.12 (HA 2026.3+).
+        python-version:
+          - "3.12"
+          - "3.14"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "pytest>=8.0" "pytest-asyncio>=0.24" pyyaml voluptuous
+
+      - name: Run pytest
+        run: pytest -v --tb=short --junitxml=test-results-${{ matrix.python-version }}.xml
+
+      - name: Upload test results on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-py${{ matrix.python-version }}
+          path: test-results-${{ matrix.python-version }}.xml
+          if-no-files-found: ignore
+          retention-days: 7
+
+  hassfest:
+    name: Home Assistant Hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Run Hassfest validation
+        # Official Home Assistant action tracks @master by upstream convention.
+        uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    name: HACS Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Run HACS validation
+        # Official HACS action tracks @main by upstream convention.
+        # `brands` and `images` are ignored while distributed exclusively as a
+        # Custom Repository (no home-assistant/brands submission yet).
+        # All core checks (hacsjson, information, license, issues, description,
+        # topics, archived) remain enforced.
+        uses: hacs/action@main
+        with:
+          category: integration
+          ignore: brands images

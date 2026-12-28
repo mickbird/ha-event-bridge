@@ -1,0 +1,273 @@
+"""Tests for declarative profile loading, validation, matching, and manual creation."""
+
+from __future__ import annotations
+
+from custom_components.virtual_button_events.const import (
+    HANDLER_ACTION_MAPPER,
+    SOURCE_TYPE_HA_STATE,
+    SOURCE_TYPE_MQTT_Z2M,
+)
+from custom_components.virtual_button_events.models import DeviceContext
+from custom_components.virtual_button_events.profile_manager import (
+    ProfileValidationError,
+    build_manual_profile_dict,
+    parse_profile_dict,
+)
+from tests.conftest import make_profile_manager
+
+
+def _raise_check(exc_type: type[Exception], fn) -> None:
+    try:
+        fn()
+    except exc_type:
+        return
+    raise AssertionError(f"Expected {exc_type.__name__} to be raised.")
+
+
+def test_builtin_yaml_profiles_load_and_validate() -> None:
+    mgr = make_profile_manager()
+    profiles = {p.id: p for p in mgr.list_profiles()}
+    assert set(profiles) == {
+        "sonoff_mini_zbdim",
+        "sonoff_zbminir2",
+        "sonoff_mini_zb2gs",
+        "ikea_e1743",
+    }
+
+    # MINI-ZBDIM must NOT claim following(on/off) or detach_relay_mode.
+    zbdim = profiles["sonoff_mini_zbdim"]
+    assert len(zbdim.inputs) == 1
+    assert zbdim.inputs[0].event_types == ("single_press",)
+    ext_cfg = [s for s in zbdim.hardware_settings if s.id == "external_trigger_mode"][0]
+    assert "following(on)" not in ext_cfg.allowed_values
+    assert "following(off)" not in ext_cfg.allowed_values
+    assert "double pulse" in ext_cfg.allowed_values
+    assert "triple pulse" in ext_cfg.allowed_values
+    assert all("detach" not in s.setting_path for s in zbdim.hardware_settings)
+    state_action_cfg = [s for s in zbdim.hardware_settings if s.id == "z2m_state_action_option"][0]
+    assert state_action_cfg.writable_via_adapter is False
+
+    # ZBMINIR2 exposes 1 physical input (all actions share S1/S2).
+    zbminir2 = profiles["sonoff_zbminir2"]
+    assert len(zbminir2.inputs) == 1
+    assert "press_start" not in zbminir2.inputs[0].event_types
+    assert "press_end" not in zbminir2.inputs[0].event_types
+    assert "long_press_end" not in zbminir2.inputs[0].event_types
+
+    # MINI-ZB2GS exposes 2 independent channels and independent detach settings.
+    zb2gs = profiles["sonoff_mini_zb2gs"]
+    assert [i.id for i in zb2gs.inputs] == ["channel_1", "channel_2"]
+    hw_paths = {s.setting_path for s in zb2gs.hardware_settings}
+    assert "detach_relay_mode.detach_relay_outlet1" in hw_paths
+    assert "detach_relay_mode.detach_relay_outlet2" in hw_paths
+    assert "external_trigger_mode_l1" in hw_paths
+    assert "external_trigger_mode_l2" in hw_paths
+
+    # IKEA E1743 exposes 2 independent buttons sharing directional_hold handler.
+    e1743 = profiles["ikea_e1743"]
+    assert [i.id for i in e1743.inputs] == ["button_on", "button_off"]
+    assert e1743.hardware_settings == ()
+
+
+def test_device_matching_all_four_models() -> None:
+    mgr = make_profile_manager()
+
+    cases = [
+        (
+            DeviceContext(
+                device_id="d1",
+                name="Hall Dimmer",
+                identifiers=frozenset({("mqtt", "zigbee2mqtt_0x1")}),
+                integrations=frozenset({"mqtt"}),
+                manufacturer="SONOFF",
+                model="Zigbee smart dimmer switch",
+                model_id="MINI-ZBDIM",
+                sw_version="1.0.7",
+            ),
+            "sonoff_mini_zbdim",
+        ),
+        (
+            DeviceContext(
+                device_id="d2",
+                name="Kitchen Relay",
+                identifiers=frozenset({("mqtt", "zigbee2mqtt_0x2")}),
+                integrations=frozenset({"mqtt"}),
+                manufacturer="SONOFF",
+                model="Zigbee smart switch",
+                model_id="ZBMINIR2",
+                sw_version="1.1.0",
+            ),
+            "sonoff_zbminir2",
+        ),
+        (
+            DeviceContext(
+                device_id="d3",
+                name="Living Duo",
+                identifiers=frozenset({("mqtt", "zigbee2mqtt_0x3")}),
+                integrations=frozenset({"mqtt"}),
+                manufacturer="SONOFF",
+                model="Zigbee dual-channel smart switch",
+                model_id="MINI-ZB2GS",
+                sw_version="1.1.2",
+            ),
+            "sonoff_mini_zb2gs",
+        ),
+        (
+            DeviceContext(
+                device_id="d4",
+                name="Desk Switch",
+                identifiers=frozenset({("mqtt", "zigbee2mqtt_0x4")}),
+                integrations=frozenset({"mqtt"}),
+                manufacturer="IKEA",
+                model="TRADFRI on/off switch",
+                model_id="E1743",
+                sw_version="2.3.079",
+            ),
+            "ikea_e1743",
+        ),
+    ]
+
+    for dev, expected_id in cases:
+        matches = mgr.match_device(dev)
+        assert matches, f"Expected match for {dev.model_id}"
+        assert matches[0].id == expected_id, f"Got {matches[0].id}, expected {expected_id}"
+
+    # Unverified variant MINI-ZB2GS-L must NOT be auto-matched as MINI-ZB2GS.
+    unverified_l = DeviceContext(
+        device_id="d5",
+        name="No Neutral Duo",
+        identifiers=frozenset({("mqtt", "zigbee2mqtt_0x5")}),
+        integrations=frozenset({"mqtt"}),
+        manufacturer="SONOFF",
+        model="Zigbee dual-channel smart switch (no neutral)",
+        model_id="MINI-ZB2GS-L",
+        sw_version="1.0.0",
+    )
+    # Only exact model_id / exact model match should succeed; substring 'MINI-ZB2GS' in 'MINI-ZB2GS-L'
+    # is caught here if we verify! Let's assert carefully.
+    matched_ids = [p.id for p in mgr.match_device(unverified_l)]
+    assert matched_ids == [], f"MINI-ZB2GS-L should not auto-match MINI-ZB2GS, got {matched_ids}"
+
+
+def test_firmware_constraints_narrow_effective_event_types() -> None:
+    mgr = make_profile_manager()
+    zb2gs = mgr.get_profile("sonoff_mini_zb2gs")
+    assert zb2gs is not None
+    ch1 = zb2gs.get_input("channel_1")
+    assert ch1 is not None
+
+    # Firmware below 1.1.2 supports only single_press (toggle_l1).
+    assert mgr.effective_event_types(ch1, "1.0.7") == ["single_press"]
+    # Firmware 1.1.2+ supports all three declared types.
+    assert mgr.effective_event_types(ch1, "1.1.2") == [
+        "single_press",
+        "multi_press",
+        "long_press_start",
+    ]
+    # Unknown firmware keeps declared types (documented as requiring validation).
+    assert mgr.effective_event_types(ch1, None) == [
+        "single_press",
+        "multi_press",
+        "long_press_start",
+    ]
+
+
+def test_reject_invalid_and_deprecated_event_types_in_profiles() -> None:
+    # Deprecated event type `multi_press_end` must be rejected.
+    _raise_check(
+        ValueError,
+        lambda: parse_profile_dict(
+            {
+                "id": "bad_deprecated",
+                "version": "1.0.0",
+                "name": "Bad",
+                "sources": [{"id": "s1", "type": SOURCE_TYPE_MQTT_Z2M}],
+                "inputs": [
+                    {
+                        "id": "b1",
+                        "name": "B1",
+                        "source_ids": ["s1"],
+                        "event_types": ["multi_press_end"],
+                        "handler": {"type": HANDLER_ACTION_MAPPER},
+                    }
+                ],
+            }
+        ),
+    )
+
+    # `multi_press` without integer `press_count >= 2` must be rejected.
+    _raise_check(
+        ValueError,
+        lambda: parse_profile_dict(
+            {
+                "id": "bad_multipress",
+                "version": "1.0.0",
+                "name": "Bad",
+                "sources": [{"id": "s1", "type": SOURCE_TYPE_MQTT_Z2M}],
+                "inputs": [
+                    {
+                        "id": "b1",
+                        "name": "B1",
+                        "source_ids": ["s1"],
+                        "event_types": ["multi_press"],
+                        "handler": {"type": HANDLER_ACTION_MAPPER},
+                        "mappings": [{"raw_value": "dbl", "event_type": "multi_press"}],
+                    }
+                ],
+            }
+        ),
+    )
+
+    # Hardware setting desired_value outside allowed_values must fail.
+    _raise_check(
+        ProfileValidationError,
+        lambda: parse_profile_dict(
+            {
+                "id": "bad_hw",
+                "version": "1.0.0",
+                "name": "Bad",
+                "sources": [{"id": "s1", "type": SOURCE_TYPE_MQTT_Z2M}],
+                "inputs": [
+                    {
+                        "id": "b1",
+                        "name": "B1",
+                        "source_ids": ["s1"],
+                        "event_types": ["single_press"],
+                        "handler": {"type": HANDLER_ACTION_MAPPER},
+                    }
+                ],
+                "hardware_settings": [
+                    {
+                        "id": "mode",
+                        "setting_path": "external_trigger_mode",
+                        "desired_value": "following(on)",
+                        "allowed_values": ["edge", "pulse"],
+                        "priority": "optional",
+                        "source_type": SOURCE_TYPE_MQTT_Z2M,
+                        "description": "Invalid desired value",
+                    }
+                ],
+            }
+        ),
+    )
+
+
+def test_manual_profile_builder_non_mqtt_source() -> None:
+    raw = build_manual_profile_dict(
+        profile_id="manual_custom_btn",
+        name="Custom Wall Button",
+        source_type=SOURCE_TYPE_HA_STATE,
+        input_id="wall_button",
+        input_name="Wall Button",
+        entity_id="sensor.custom_button_action",
+        mappings=[
+            {"raw_value": "tap", "event_type": "single_press", "attributes": {}},
+            {"raw_value": "dbl", "event_type": "multi_press", "attributes": {"press_count": 2}},
+        ],
+        event_types=["single_press", "multi_press"],
+    )
+    prof = parse_profile_dict(raw, is_manual=True)
+    assert prof.is_manual is True
+    assert prof.sources[0].source_type == SOURCE_TYPE_HA_STATE
+    assert prof.sources[0].entity_id == "sensor.custom_button_action"
+    assert len(prof.inputs[0].mappings) == 2

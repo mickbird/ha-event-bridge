@@ -1,0 +1,17 @@
+{
+  "device": "SONOFF ZBMINIR2",
+  "source": "https://www.zigbee2mqtt.io/devices/ZBMINIR2.html",
+  "hardware_validation_required": true,
+  "note": "Constructed from documented Zigbee2MQTT ZBMINIR2 exposes and action values. Not captured from physical hardware.",
+  "payloads": {
+    "toggle": "{\"state\": \"ON\", \"action\": \"toggle\"}",
+    "double_click": "{\"state\": \"ON\", \"action\": \"double_click\"}",
+    "long_press": "{\"state\": \"ON\", \"action\": \"long_press\"}",
+    "switch_on": "{\"state\": \"ON\", \"action\": \"switch_on\"}",
+    "switch_off": "{\"state\": \"ON\", \"action\": \"switch_off\"}",
+    "empty_action_clear": "{\"action\": \"\"}",
+    "unknown_action": "{\"action\": \"unsupported_future_event\"}",
+    "config_initial": "{\"detach_relay_mode\": false, \"external_trigger_mode\": \"edge\"}",
+    "config_detached_pulse": "{\"detach_relay_mode\": true, \"external_trigger_mode\": \"pulse\"}"
+  }
+}

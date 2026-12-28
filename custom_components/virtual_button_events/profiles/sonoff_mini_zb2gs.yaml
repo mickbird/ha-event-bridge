@@ -1,0 +1,192 @@
+# SONOFF MINI-ZB2GS (MINI DUO dual-channel Zigbee smart switch)
+# Source documentation: https://www.zigbee2mqtt.io/devices/MINI-ZB2GS.html
+#
+# Verified behavior:
+# - Two independent physical channels: l1 (S1) and l2 (S2).
+# - Actions: toggle_l1/l2, double_click_l1/l2, long_press_l1/l2,
+#   switch_on_l1/l2, switch_off_l1/l2.
+# - Independent external trigger settings: external_trigger_mode_l1 and
+#   external_trigger_mode_l2.
+# - Independent detach relay settings nested under detach_relay_mode:
+#   detach_relay_mode.detach_relay_outlet1 ("ENABLE"/"DISABLE")
+#   detach_relay_mode.detach_relay_outlet2 ("ENABLE"/"DISABLE")
+# - Firmware v1.1.2 release notes add double-click & long-press reporting in
+#   Pulse Switch + Relay Detach mode, and separate Follow ON/OFF reporting.
+# - Known issue reported on v1.1.2 + Zigbee2MQTT: detach_relay_mode writes may
+#   revert to DISABLE. HardwareConfigManager post-write readback verification
+#   detects and reports this safely without falsely claiming success.
+
+id: sonoff_mini_zb2gs
+version: "1.0.0"
+name: "SONOFF MINI-ZB2GS (MINI DUO 2-Channel Smart Switch)"
+description: "Dual-channel profile exposing two independent event entities on the same physical MINI-ZB2GS device."
+documentation_url: "https://www.zigbee2mqtt.io/devices/MINI-ZB2GS.html"
+
+match:
+  manufacturers:
+    - "SONOFF"
+    - "eWeLink"
+  model_ids:
+    - "MINI-ZB2GS"
+  models:
+    - "MINI-ZB2GS"
+    - "Zigbee dual-channel smart switch"
+  integrations:
+    - "mqtt"
+
+sources:
+  - id: z2m_json_action
+    type: mqtt_z2m
+    json_key: action
+    ignore_empty: true
+
+inputs:
+  - id: channel_1
+    name: "Channel 1"
+    translation_key: channel_1
+    channel: l1
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - single_press
+      - multi_press
+      - long_press_start
+    handler:
+      type: action_mapper
+      params:
+        dedup_window_ms: 80
+    mappings:
+      - raw_value: toggle_l1
+        event_type: single_press
+      - raw_value: switch_on_l1
+        event_type: single_press
+        min_firmware: "1.1.2"
+        attributes:
+          switch_state: "on"
+      - raw_value: switch_off_l1
+        event_type: single_press
+        min_firmware: "1.1.2"
+        attributes:
+          switch_state: "off"
+      - raw_value: double_click_l1
+        event_type: multi_press
+        min_firmware: "1.1.2"
+        attributes:
+          press_count: 2
+      - raw_value: long_press_l1
+        event_type: long_press_start
+        min_firmware: "1.1.2"
+        note: "Discrete long_press_l1 event; no separate release signal is reported."
+    limitations:
+      - "double_click_l1, long_press_l1, switch_on_l1, and switch_off_l1 require firmware >= 1.1.2."
+      - "No press_start, press_end, or long_press_end release signal is available."
+
+  - id: channel_2
+    name: "Channel 2"
+    translation_key: channel_2
+    channel: l2
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - single_press
+      - multi_press
+      - long_press_start
+    handler:
+      type: action_mapper
+      params:
+        dedup_window_ms: 80
+    mappings:
+      - raw_value: toggle_l2
+        event_type: single_press
+      - raw_value: switch_on_l2
+        event_type: single_press
+        min_firmware: "1.1.2"
+        attributes:
+          switch_state: "on"
+      - raw_value: switch_off_l2
+        event_type: single_press
+        min_firmware: "1.1.2"
+        attributes:
+          switch_state: "off"
+      - raw_value: double_click_l2
+        event_type: multi_press
+        min_firmware: "1.1.2"
+        attributes:
+          press_count: 2
+      - raw_value: long_press_l2
+        event_type: long_press_start
+        min_firmware: "1.1.2"
+        note: "Discrete long_press_l2 event; no separate release signal is reported."
+    limitations:
+      - "double_click_l2, long_press_l2, switch_on_l2, and switch_off_l2 require firmware >= 1.1.2."
+      - "No press_start, press_end, or long_press_end release signal is available."
+
+hardware_settings:
+  - id: detach_relay_outlet1
+    setting_path: detach_relay_mode.detach_relay_outlet1
+    desired_value: ENABLE
+    allowed_values:
+      - ENABLE
+      - DISABLE
+    priority: required
+    source_type: mqtt_z2m
+    channel: l1
+    description: "Enable relay detach mode for Channel 1 (S1/L1) independently."
+    restore_on_remove: true
+    writable_via_adapter: true
+
+  - id: detach_relay_outlet2
+    setting_path: detach_relay_mode.detach_relay_outlet2
+    desired_value: ENABLE
+    allowed_values:
+      - ENABLE
+      - DISABLE
+    priority: required
+    source_type: mqtt_z2m
+    channel: l2
+    description: "Enable relay detach mode for Channel 2 (S2/L2) independently."
+    restore_on_remove: true
+    writable_via_adapter: true
+
+  - id: external_trigger_mode_l1
+    setting_path: external_trigger_mode_l1
+    desired_value: pulse
+    allowed_values:
+      - edge
+      - pulse
+      - "following(off)"
+      - "following(on)"
+    priority: preferred
+    source_type: mqtt_z2m
+    channel: l1
+    description: "Set Channel 1 external trigger mode to pulse for momentary push-buttons (enables double_click_l1 / long_press_l1 on firmware >= 1.1.2)."
+    restore_on_remove: true
+    writable_via_adapter: true
+
+  - id: external_trigger_mode_l2
+    setting_path: external_trigger_mode_l2
+    desired_value: pulse
+    allowed_values:
+      - edge
+      - pulse
+      - "following(off)"
+      - "following(on)"
+    priority: preferred
+    source_type: mqtt_z2m
+    channel: l2
+    description: "Set Channel 2 external trigger mode to pulse for momentary push-buttons (enables double_click_l2 / long_press_l2 on firmware >= 1.1.2)."
+    restore_on_remove: true
+    writable_via_adapter: true
+
+limitations:
+  - "Known community issue: on firmware v1.1.2 with some Zigbee2MQTT versions, detach_relay_mode writes may revert to DISABLE; post-write verification detects this."
+  - "Double-click, long-press, and distinct Follow ON/OFF reporting require firmware >= 1.1.2."
+  - "No hardware release event is reported after long_press_l1 / long_press_l2."
+  - "MINI-ZB2GS-L (no-neutral variant) is intentionally not matched until hardware-verified."
+
+hardware_validation_notes:
+  - "Verify detach_relay_mode.detach_relay_outlet1/2 persistence and readback on firmware v1.1.2."
+  - "Verify exact accepted enum strings for external_trigger_mode_l1 and external_trigger_mode_l2."
+  - "Verify simultaneous S1 and S2 button presses on firmware v1.1.2."
+  - "Verify exact action values in following(on) and following(off) modes with detach relay enabled."
+  - "Verify whether MINI-ZB2GS-L uses identical exposes and payloads."

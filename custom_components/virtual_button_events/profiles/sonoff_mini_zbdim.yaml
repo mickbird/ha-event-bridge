@@ -1,0 +1,112 @@
+# SONOFF MINI-ZBDIM (Zigbee smart mini dimmer switch)
+# Source documentation: https://www.zigbee2mqtt.io/devices/MINI-ZBDIM.html
+#
+# Verified behavior:
+# - Exposes light (state, brightness), diagnostics (current, voltage, power),
+#   and external_trigger_mode: ["edge", "pulse", "double pulse", "triple pulse"].
+# - Does NOT expose detach_relay_mode.
+# - Does NOT support following(on) / following(off).
+# - Does NOT expose a native decoupled physical switch `action` property.
+# - Zigbee2MQTT device option `state_action: true` echoes state changes as
+#   `action` payloads, but CANNOT distinguish physical wall switch toggles from
+#   remote Home Assistant / MQTT commands.
+# - Because of this limitation, NO hardware setting is forced automatically and
+#   NO multi-press, long-press, press-start, or press-end events are fabricated.
+
+id: sonoff_mini_zbdim
+version: "1.0.0"
+name: "SONOFF MINI-ZBDIM (Zigbee Smart Mini Dimmer)"
+description: "Conservative state-action profile for SONOFF MINI-ZBDIM. Requires manual Zigbee2MQTT state_action: true option; cannot distinguish physical vs remote commands."
+documentation_url: "https://www.zigbee2mqtt.io/devices/MINI-ZBDIM.html"
+
+match:
+  manufacturers:
+    - "SONOFF"
+    - "eWeLink"
+  model_ids:
+    - "MINI-ZBDIM"
+  models:
+    - "MINI-ZBDIM"
+    - "Zigbee smart dimmer switch"
+  integrations:
+    - "mqtt"
+
+sources:
+  - id: z2m_json_action
+    type: mqtt_z2m
+    json_key: action
+    ignore_empty: true
+
+inputs:
+  - id: switch_input
+    name: "External Switch"
+    translation_key: switch_input
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - single_press
+    handler:
+      type: action_mapper
+      params:
+        dedup_window_ms: 100
+        source_signal_label: state_action
+    software_inferred_events:
+      - single_press
+    mappings:
+      - raw_value: "on"
+        event_type: single_press
+        software_inferred: true
+        attributes:
+          switch_state: "on"
+          source_distinguishes_physical: false
+        note: "Echoed by Z2M state_action; fires for BOTH physical and remote turn-on."
+      - raw_value: "off"
+        event_type: single_press
+        software_inferred: true
+        attributes:
+          switch_state: "off"
+          source_distinguishes_physical: false
+        note: "Echoed by Z2M state_action; fires for BOTH physical and remote turn-off."
+    limitations:
+      - "Only receives events when Zigbee2MQTT device option state_action is manually set to true."
+      - "Cannot distinguish physical S1/S2 switch presses from remote Home Assistant/MQTT commands."
+      - "Does not provide double-press, long-press, press-start, or press-end events."
+
+hardware_settings:
+  - id: external_trigger_mode
+    setting_path: external_trigger_mode
+    desired_value: pulse
+    allowed_values:
+      - edge
+      - pulse
+      - double pulse
+      - triple pulse
+    priority: optional
+    source_type: mqtt_z2m
+    description: "Optional external switch input mode (match the physical switch wired to S1/S2). Not required to be changed automatically."
+    restore_on_remove: true
+    writable_via_adapter: true
+  - id: z2m_state_action_option
+    setting_path: state_action
+    desired_value: true
+    allowed_values:
+      - true
+      - false
+    priority: required
+    source_type: mqtt_z2m
+    description: "Zigbee2MQTT device-specific option (state_action: true) required to emit action payloads on state transitions."
+    restore_on_remove: false
+    writable_via_adapter: false
+    manual_instruction: "Enable 'state_action: true' in Zigbee2MQTT device-specific settings (configuration.yaml or frontend Options tab). It cannot be set via MQTT /set."
+
+limitations:
+  - "MINI-ZBDIM does not expose detach_relay_mode or native physical button action events in documented Zigbee2MQTT converters."
+  - "following(on) and following(off) are NOT supported on MINI-ZBDIM."
+  - "state_action echoes all state changes (physical and remote alike) and is marked software_inferred."
+  - "Relay/light state changes are intentionally NOT used without state_action to avoid unverified inference."
+
+hardware_validation_notes:
+  - "Verify exact action payload strings emitted when state_action: true on Zigbee2MQTT 2.x."
+  - "Verify whether newer MINI-ZBDIM firmware exposes decoupled physical switch events distinct from state_action."
+  - "Verify whether changing external_trigger_mode requires a mains power cycle on current firmware."
+  - "Verify behavior of 'double pulse' and 'triple pulse' modes with multi-button accessory switches."

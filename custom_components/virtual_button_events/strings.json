@@ -1,0 +1,149 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "This device is already configured in Virtual Button Events.",
+      "no_devices_found": "No eligible existing devices were found in Home Assistant."
+    },
+    "error": {
+      "device_not_found": "The selected device could not be found in the device registry.",
+      "invalid_manual_profile": "Invalid manual profile configuration. Verify mapping lines (raw_value = event_type) and use standard button event types."
+    },
+    "step": {
+      "user": {
+        "title": "Select existing device",
+        "description": "Choose an existing physical device to expose its physical buttons/switches as standard Home Assistant event entities.",
+        "data": {
+          "device_id": "Device",
+          "mqtt_base_topic": "MQTT / Zigbee2MQTT base topic"
+        }
+      },
+      "profile": {
+        "title": "Select device profile",
+        "description": "Device: {device_name}\nManufacturer: {manufacturer}\nModel: {model}\nFirmware: {firmware}",
+        "data": {
+          "profile_id": "Profile",
+          "mqtt_topic": "Device MQTT topic override"
+        }
+      },
+      "manual_profile": {
+        "title": "Manual profile editor",
+        "description": "Define a custom declarative profile for {device_name}. Use one mapping per line: raw_value = event_type (for multi_press add :count, e.g. double = multi_press:2).",
+        "data": {
+          "profile_name": "Profile name",
+          "source_type": "Data source type",
+          "input_name": "Input entity name",
+          "mappings_text": "Signal mappings (one per line)",
+          "topic": "MQTT topic (optional)",
+          "json_key": "JSON key / event data key",
+          "entity_id": "Source entity ID (for HA state/attribute)",
+          "attribute": "Attribute name (for HA attribute source)",
+          "event_name": "Event type (for HA event bus source)",
+          "handler_type": "Event handler type"
+        }
+      },
+      "review_hardware": {
+        "title": "Review hardware configuration changes",
+        "description": "Profile '{profile_name}' for '{device_name}' defines the following hardware settings. Original values are persisted before any write and restored on removal unless you opt out.\n\n{settings_summary}",
+        "data": {
+          "restore_on_remove": "Restore original hardware settings when removing this device"
+        }
+      },
+      "summary": {
+        "title": "Confirm virtual event entities",
+        "description": "Ready to create virtual button event entities for {device_name} using profile {profile_name}.\n\nInputs:\n{inputs_summary}\n\nKnown limitations:\n{limitations_summary}"
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "invalid_manual_profile": "Invalid manual mapping definition. Check raw_value = event_type syntax."
+    },
+    "step": {
+      "init": {
+        "title": "Virtual Button Events options",
+        "data": {
+          "mqtt_base_topic": "MQTT / Zigbee2MQTT base topic",
+          "mqtt_topic": "Device MQTT topic override",
+          "dedup_window_ms": "Duplicate suppression window (ms)",
+          "max_hold_seconds": "Maximum active hold timeout (seconds)",
+          "restore_on_remove": "Restore original hardware settings on removal",
+          "mappings_text": "Signal mappings (one per line)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "switch_input": {
+        "name": "External switch",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press"
+            }
+          }
+        }
+      },
+      "external_switch": {
+        "name": "External switch",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "multi_press": "Multi press",
+              "long_press_start": "Long press start"
+            }
+          }
+        }
+      },
+      "channel_1": {
+        "name": "Channel 1",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "multi_press": "Multi press",
+              "long_press_start": "Long press start"
+            }
+          }
+        }
+      },
+      "channel_2": {
+        "name": "Channel 2",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "multi_press": "Multi press",
+              "long_press_start": "Long press start"
+            }
+          }
+        }
+      },
+      "button_on": {
+        "name": "On button (I)",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "button_off": {
+        "name": "Off button (O)",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      }
+    }
+  }
+}

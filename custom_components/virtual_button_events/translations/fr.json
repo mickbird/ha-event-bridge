@@ -1,0 +1,149 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Cet appareil est déjà configuré dans Virtual Button Events.",
+      "no_devices_found": "Aucun appareil existant éligible n'a été trouvé dans Home Assistant."
+    },
+    "error": {
+      "device_not_found": "L'appareil sélectionné est introuvable dans le registre des appareils.",
+      "invalid_manual_profile": "Configuration du profil manuel invalide. Vérifiez les lignes (valeur_brute = type_evenement) et utilisez des types d'événements bouton standard."
+    },
+    "step": {
+      "user": {
+        "title": "Sélectionner un appareil existant",
+        "description": "Choisissez un appareil physique existant afin d'exposer ses boutons et interrupteurs physiques comme entités event standard de Home Assistant.",
+        "data": {
+          "device_id": "Appareil",
+          "mqtt_base_topic": "Topic de base MQTT / Zigbee2MQTT"
+        }
+      },
+      "profile": {
+        "title": "Sélectionner un profil d'appareil",
+        "description": "Appareil : {device_name}\nFabricant : {manufacturer}\nModèle : {model}\nFirmware : {firmware}",
+        "data": {
+          "profile_id": "Profil",
+          "mqtt_topic": "Surcharge du topic MQTT de l'appareil"
+        }
+      },
+      "manual_profile": {
+        "title": "Éditeur de profil manuel",
+        "description": "Définissez un profil déclaratif personnalisé pour {device_name}. Une correspondance par ligne : valeur_brute = type_evenement (pour multi_press ajoutez :nombre, ex. double = multi_press:2).",
+        "data": {
+          "profile_name": "Nom du profil",
+          "source_type": "Type de source de données",
+          "input_name": "Nom de l'entité d'entrée",
+          "mappings_text": "Correspondances de signaux (une par ligne)",
+          "topic": "Topic MQTT (optionnel)",
+          "json_key": "Clé JSON / clé d'événement",
+          "entity_id": "ID d'entité source (état/attribut HA)",
+          "attribute": "Nom de l'attribut (source attribut HA)",
+          "event_name": "Type d'événement (bus d'événements HA)",
+          "handler_type": "Type de gestionnaire d'événements"
+        }
+      },
+      "review_hardware": {
+        "title": "Vérifier les modifications matérielles",
+        "description": "Le profil « {profile_name} » pour « {device_name} » définit les paramètres matériels suivants. Les valeurs d'origine sont sauvegardées avant toute écriture et restaurées lors de la suppression sauf choix contraire.\n\n{settings_summary}",
+        "data": {
+          "restore_on_remove": "Restaurer les paramètres matériels d'origine lors de la suppression"
+        }
+      },
+      "summary": {
+        "title": "Confirmer les entités event virtuelles",
+        "description": "Prêt à créer les entités event virtuelles pour {device_name} avec le profil {profile_name}.\n\nEntrées :\n{inputs_summary}\n\nLimitations connues :\n{limitations_summary}"
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "invalid_manual_profile": "Définition manuelle des correspondances invalide. Vérifiez la syntaxe valeur_brute = type_evenement."
+    },
+    "step": {
+      "init": {
+        "title": "Options Virtual Button Events",
+        "data": {
+          "mqtt_base_topic": "Topic de base MQTT / Zigbee2MQTT",
+          "mqtt_topic": "Surcharge du topic MQTT de l'appareil",
+          "dedup_window_ms": "Fenêtre de déduplication (ms)",
+          "max_hold_seconds": "Expiration maximale d'appui maintenu (secondes)",
+          "restore_on_remove": "Restaurer les paramètres matériels d'origine à la suppression",
+          "mappings_text": "Correspondances de signaux (une par ligne)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "event": {
+      "switch_input": {
+        "name": "Interrupteur externe",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Appui simple"
+            }
+          }
+        }
+      },
+      "external_switch": {
+        "name": "Interrupteur externe",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Appui simple",
+              "multi_press": "Appui multiple",
+              "long_press_start": "Début d'appui long"
+            }
+          }
+        }
+      },
+      "channel_1": {
+        "name": "Canal 1",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Appui simple",
+              "multi_press": "Appui multiple",
+              "long_press_start": "Début d'appui long"
+            }
+          }
+        }
+      },
+      "channel_2": {
+        "name": "Canal 2",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Appui simple",
+              "multi_press": "Appui multiple",
+              "long_press_start": "Début d'appui long"
+            }
+          }
+        }
+      },
+      "button_on": {
+        "name": "Bouton Marche (I)",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Appui simple",
+              "long_press_start": "Début d'appui long",
+              "long_press_end": "Fin d'appui long"
+            }
+          }
+        }
+      },
+      "button_off": {
+        "name": "Bouton Arrêt (O)",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Appui simple",
+              "long_press_start": "Début d'appui long",
+              "long_press_end": "Fin d'appui long"
+            }
+          }
+        }
+      }
+    }
+  }
+}

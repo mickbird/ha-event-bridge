@@ -1,0 +1,112 @@
+# IKEA E1743 (TRÅDFRI on/off switch)
+# Source documentation: https://www.zigbee2mqtt.io/devices/E1743.html
+#
+# Verified note on model selection:
+# - The 5-button IKEA E1524/E1810 emits `brightness_up_hold` /
+#   `brightness_up_release`, NOT `brightness_move_up` / `brightness_stop`.
+# - The 2-button IKEA E1743 (`TRADFRI on/off switch`) emits the exact verified
+#   action set: `on`, `off`, `brightness_move_up`, `brightness_move_down`, and
+#   shared `brightness_stop`.
+# - Both buttons share the `directional_hold` handler instance so
+#   `brightness_stop` is attributed to the button whose hold started last.
+
+id: ikea_e1743
+version: "1.0.0"
+name: "IKEA E1743 (TRÅDFRI On/Off Switch)"
+description: "Example multi-button profile demonstrating the reusable directional_hold handler for move_up/move_down/stop sequences."
+documentation_url: "https://www.zigbee2mqtt.io/devices/E1743.html"
+
+match:
+  manufacturers:
+    - "IKEA"
+    - "IKEA of Sweden"
+  model_ids:
+    - "E1743"
+    - "TRADFRI on/off switch"
+  models:
+    - "E1743"
+    - "TRADFRI on/off switch"
+  integrations:
+    - "mqtt"
+
+sources:
+  - id: z2m_json_action
+    type: mqtt_z2m
+    json_key: action
+    ignore_empty: true
+
+inputs:
+  - id: button_on
+    name: "On Button (I)"
+    translation_key: button_on
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - single_press
+      - long_press_start
+      - long_press_end
+    software_inferred_events:
+      - long_press_end
+    handler:
+      type: directional_hold
+      params:
+        group_id: ikea_e1743_hold
+        max_hold_seconds: 60
+        dedup_window_ms: 80
+        click_signals:
+          "on": button_on
+          "off": button_off
+        move_signals:
+          brightness_move_up:
+            direction: up
+            input_id: button_on
+          brightness_move_down:
+            direction: down
+            input_id: button_off
+        stop_signals:
+          - brightness_stop
+    limitations:
+      - "long_press_end is attributed via software-tracked active direction because brightness_stop carries no button identifier."
+
+  - id: button_off
+    name: "Off Button (O)"
+    translation_key: button_off
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - single_press
+      - long_press_start
+      - long_press_end
+    software_inferred_events:
+      - long_press_end
+    handler:
+      type: directional_hold
+      params:
+        group_id: ikea_e1743_hold
+        max_hold_seconds: 60
+        dedup_window_ms: 80
+        click_signals:
+          "on": button_on
+          "off": button_off
+        move_signals:
+          brightness_move_up:
+            direction: up
+            input_id: button_on
+          brightness_move_down:
+            direction: down
+            input_id: button_off
+        stop_signals:
+          - brightness_stop
+    limitations:
+      - "long_press_end is attributed via software-tracked active direction because brightness_stop carries no button identifier."
+
+hardware_settings: []
+
+limitations:
+  - "No hardware configuration changes are required for IKEA E1743."
+  - "brightness_stop is shared between both buttons; release attribution relies on tracking active hold direction."
+  - "If the device disconnects or times out during a hold, stale active state is cleared without fabricating a release event."
+
+hardware_validation_notes:
+  - "Verify whether specific E1743 firmware versions emit repeated brightness_move_up/down frames while held."
+  - "Verify behavior when pressing and holding both buttons simultaneously."

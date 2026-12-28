@@ -1,0 +1,119 @@
+# SONOFF ZBMINIR2 (Zigbee Extreme smart switch, 1-channel)
+# Source documentation: https://www.zigbee2mqtt.io/devices/ZBMINIR2.html
+#
+# Verified behavior:
+# - Exposes switch (state), detach_relay_mode (boolean), external_trigger_mode
+#   (["edge", "pulse", "following(off)", "following(on)"]), and `action`.
+# - All documented action values (`toggle`, `double_click`, `long_press`,
+#   `switch_on`, `switch_off`) originate from the SAME single physical input (S1/S2).
+# - `detach_relay_mode: true` decouples S1/S2 from the internal relay so physical
+#   switch interactions publish `action` events without cutting mains power.
+# - No separate press-start or release events exist for `toggle` or `long_press`.
+# - `double_click` and `long_press` in pulse mode are firmware-dependent
+#   (community-verified on v1.1.0+; introduces ~400-500ms debounce on single press).
+
+id: sonoff_zbminir2
+version: "1.0.0"
+name: "SONOFF ZBMINIR2 (Zigbee Smart Switch)"
+description: "Single-channel external switch profile for SONOFF ZBMINIR2 using Zigbee2MQTT action payloads."
+documentation_url: "https://www.zigbee2mqtt.io/devices/ZBMINIR2.html"
+
+match:
+  manufacturers:
+    - "SONOFF"
+    - "eWeLink"
+  model_ids:
+    - "ZBMINIR2"
+  models:
+    - "ZBMINIR2"
+    - "Zigbee smart switch"
+  integrations:
+    - "mqtt"
+
+sources:
+  - id: z2m_json_action
+    type: mqtt_z2m
+    json_key: action
+    ignore_empty: true
+
+inputs:
+  - id: channel_1
+    name: "External Switch"
+    translation_key: external_switch
+    channel: l1
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - single_press
+      - multi_press
+      - long_press_start
+    handler:
+      type: action_mapper
+      params:
+        dedup_window_ms: 80
+    mappings:
+      - raw_value: toggle
+        event_type: single_press
+        note: "Single press/flip of S1/S2 in edge or pulse mode."
+      - raw_value: switch_on
+        event_type: single_press
+        attributes:
+          switch_state: "on"
+        note: "Same physical S1/S2 input transitioning to ON (following mode)."
+      - raw_value: switch_off
+        event_type: single_press
+        attributes:
+          switch_state: "off"
+        note: "Same physical S1/S2 input transitioning to OFF (following mode)."
+      - raw_value: double_click
+        event_type: multi_press
+        min_firmware: "1.1.0"
+        attributes:
+          press_count: 2
+        note: "Requires pulse mode + detach_relay_mode and firmware >= 1.1.0 (validate on hardware)."
+      - raw_value: long_press
+        event_type: long_press_start
+        min_firmware: "1.1.0"
+        note: "Discrete long_press event; device provides NO separate long_press_end release signal."
+    limitations:
+      - "toggle, switch_on, and switch_off come from the same physical S1/S2 input."
+      - "No press_start, press_end, or long_press_end release events are emitted by hardware."
+      - "double_click and long_press depend on firmware (>= 1.1.0) and pulse switch mode."
+
+hardware_settings:
+  - id: detach_relay_mode
+    setting_path: detach_relay_mode
+    desired_value: true
+    allowed_values:
+      - true
+      - false
+    priority: required
+    source_type: mqtt_z2m
+    channel: l1
+    description: "Enable detach_relay_mode so the S1/S2 wall switch emits action events without cutting power to the relay load."
+    restore_on_remove: true
+    writable_via_adapter: true
+  - id: external_trigger_mode
+    setting_path: external_trigger_mode
+    desired_value: pulse
+    allowed_values:
+      - edge
+      - pulse
+      - "following(off)"
+      - "following(on)"
+    priority: preferred
+    source_type: mqtt_z2m
+    channel: l1
+    description: "Set external_trigger_mode to pulse for momentary push-buttons (enables double_click/long_press on firmware >= 1.1.0). Leave as edge for latching rocker switches."
+    restore_on_remove: true
+    writable_via_adapter: true
+
+limitations:
+  - "No hardware press-start or button-release signal is available; long_press emits long_press_start only."
+  - "Enabling pulse mode with multi-click detection may introduce ~400-500 ms debounce latency on single press."
+  - "Exact behavior of following(on) / following(off) in detach_relay_mode varies by firmware."
+
+hardware_validation_notes:
+  - "Confirm exact firmware version introducing double_click, long_press, switch_on, and switch_off actions."
+  - "Verify detach_relay_mode payload type (boolean true/false) on target Zigbee2MQTT version."
+  - "Verify action payloads emitted in edge, pulse, following(on), and following(off) modes with detach_relay_mode enabled."

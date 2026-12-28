@@ -1,0 +1,20 @@
+{
+  "device": "SONOFF MINI-ZB2GS",
+  "source": "https://www.zigbee2mqtt.io/devices/MINI-ZB2GS.html",
+  "hardware_validation_required": true,
+  "note": "Constructed from documented Zigbee2MQTT MINI-ZB2GS exposes, v1.1.2 release notes, and detach_relay_mode schema. Not captured from physical hardware.",
+  "payloads": {
+    "toggle_l1": "{\"state_l1\": \"ON\", \"state_l2\": \"OFF\", \"action\": \"toggle_l1\"}",
+    "toggle_l2": "{\"state_l1\": \"ON\", \"state_l2\": \"ON\", \"action\": \"toggle_l2\"}",
+    "double_click_l1": "{\"action\": \"double_click_l1\"}",
+    "double_click_l2": "{\"action\": \"double_click_l2\"}",
+    "long_press_l1": "{\"action\": \"long_press_l1\"}",
+    "long_press_l2": "{\"action\": \"long_press_l2\"}",
+    "switch_on_l1": "{\"action\": \"switch_on_l1\"}",
+    "switch_off_l1": "{\"action\": \"switch_off_l1\"}",
+    "switch_on_l2": "{\"action\": \"switch_on_l2\"}",
+    "switch_off_l2": "{\"action\": \"switch_off_l2\"}",
+    "empty_action_clear": "{\"action\": \"\"}",
+    "config_initial": "{\"detach_relay_mode\": {\"detach_relay_outlet1\": \"DISABLE\", \"detach_relay_outlet2\": \"DISABLE\"}, \"external_trigger_mode_l1\": \"edge\", \"external_trigger_mode_l2\": \"edge\"}"
+  }
+}

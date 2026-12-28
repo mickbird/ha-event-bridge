@@ -1,0 +1,15 @@
+{
+  "device": "IKEA E1743 (TRADFRI on/off switch)",
+  "source": "https://www.zigbee2mqtt.io/devices/E1743.html",
+  "hardware_validation_required": true,
+  "note": "Constructed from documented Zigbee2MQTT E1743 action values. Not captured from physical hardware.",
+  "payloads": {
+    "on": "{\"battery\": 87, \"action\": \"on\"}",
+    "off": "{\"battery\": 87, \"action\": \"off\"}",
+    "brightness_move_up": "{\"action\": \"brightness_move_up\"}",
+    "brightness_move_down": "{\"action\": \"brightness_move_down\"}",
+    "brightness_stop": "{\"action\": \"brightness_stop\"}",
+    "empty_action_clear": "{\"action\": \"\"}",
+    "battery_only": "{\"battery\": 87}"
+  }
+}

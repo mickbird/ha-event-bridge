@@ -1,0 +1,13 @@
+{
+  "device": "SONOFF MINI-ZBDIM",
+  "source": "https://www.zigbee2mqtt.io/devices/MINI-ZBDIM.html",
+  "hardware_validation_required": true,
+  "note": "Constructed from documented Zigbee2MQTT exposes and state_action option behavior. Not captured from physical hardware.",
+  "payloads": {
+    "state_action_on": "{\"state\": \"ON\", \"brightness\": 200, \"action\": \"on\"}",
+    "state_action_off": "{\"state\": \"OFF\", \"brightness\": 200, \"action\": \"off\"}",
+    "state_only_no_action": "{\"state\": \"ON\", \"brightness\": 200}",
+    "empty_action_clear": "{\"action\": \"\"}",
+    "config_external_trigger_mode": "{\"external_trigger_mode\": \"edge\"}"
+  }
+}

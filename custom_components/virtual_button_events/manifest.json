@@ -1,0 +1,16 @@
+{
+  "domain": "virtual_button_events",
+  "name": "Virtual Button Events",
+  "after_dependencies": [
+    "mqtt"
+  ],
+  "codeowners": [
+    "@virtual-button-events"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/example/ha-event-bridge",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/example/ha-event-bridge/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
