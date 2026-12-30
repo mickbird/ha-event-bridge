@@ -28,6 +28,20 @@ from .base import AvailabilityCallback, DataSourceAdapter, HardwareConfigAdapter
 _LOGGER = logging.getLogger(__name__)
 
 
+def _schedule_on_loop(hass: Any, fn: Callable[[], None]) -> None:
+    """Run fn on the Home Assistant event loop, safely from any thread.
+
+    HA 2026.12 delivers MQTT ReceiveMessage callbacks on a worker thread.
+    Event bus firing and entity state writes must only touch the loop,
+    otherwise automation scheduling stalls (observed ~30s delay).
+    """
+    loop = getattr(hass, "loop", None)
+    if loop is None:
+        fn()
+    else:
+        loop.call_soon_threadsafe(fn)
+
+
 def resolve_z2m_device_topic(
     device: DeviceContext,
     *,
@@ -159,13 +173,16 @@ class MqttZ2mSourceAdapter(DataSourceAdapter):
 
         def _handle_message(msg: Any) -> None:
             # HA 2026.12 ReceiveMessage provides `.topic` and `.payload`.
-            signal = parse_mqtt_signal_payload(
-                self._spec,
-                msg.payload,
-                topic=getattr(msg, "topic", self.topic),
-            )
-            if signal is not None:
-                on_signal(signal)
+            topic = getattr(msg, "topic", self.topic)
+            payload = msg.payload
+            _LOGGER.debug("MQTT signal received on '%s': %r", topic, payload)
+
+            def _process() -> None:
+                signal = parse_mqtt_signal_payload(self._spec, payload, topic=topic)
+                if signal is not None:
+                    on_signal(signal)
+
+            _schedule_on_loop(self._hass, _process)
 
         unsub_sig = await subscribe_fn(self._hass, self.topic, _handle_message, qos=0)
         self._unsubs.append(unsub_sig)
@@ -175,23 +192,27 @@ class MqttZ2mSourceAdapter(DataSourceAdapter):
 
             def _handle_availability(msg: Any) -> None:
                 raw = msg.payload
-                text = (
-                    raw.decode("utf-8", errors="replace").strip()
-                    if isinstance(raw, bytes)
-                    else str(raw).strip()
-                )
-                state: str | None = None
-                if text.startswith("{"):
-                    try:
-                        parsed = json.loads(text)
-                        if isinstance(parsed, dict) and "state" in parsed:
-                            state = str(parsed["state"]).lower()
-                    except json.JSONDecodeError:
-                        return
-                else:
-                    state = text.lower()
-                if state in ("online", "offline"):
-                    on_availability(state == "online")
+
+                def _process() -> None:
+                    text = (
+                        raw.decode("utf-8", errors="replace").strip()
+                        if isinstance(raw, bytes)
+                        else str(raw).strip()
+                    )
+                    state: str | None = None
+                    if text.startswith("{"):
+                        try:
+                            parsed = json.loads(text)
+                            if isinstance(parsed, dict) and "state" in parsed:
+                                state = str(parsed["state"]).lower()
+                        except json.JSONDecodeError:
+                            return
+                    else:
+                        state = text.lower()
+                    if state in ("online", "offline"):
+                        on_availability(state == "online")
+
+                _schedule_on_loop(self._hass, _process)
 
             unsub_avail = await subscribe_fn(self._hass, avail_topic, _handle_availability, qos=0)
             self._unsubs.append(unsub_avail)
@@ -242,19 +263,24 @@ class MqttZ2mHardwareAdapter(HardwareConfigAdapter):
         future: asyncio.Future[Any] = loop.create_future()
 
         def _handle_state(msg: Any) -> None:
-            if future.done():
-                return
             raw = msg.payload
-            text = raw.decode("utf-8", errors="replace") if isinstance(raw, bytes) else str(raw)
-            try:
-                decoded = json.loads(text)
-            except json.JSONDecodeError:
-                return
-            if not isinstance(decoded, dict):
-                return
-            found, val = get_nested_value(decoded, setting_path)
-            if found:
-                future.set_result(val)
+
+            def _process() -> None:
+                # Runs on the event loop: future.set_result is not thread-safe.
+                if future.done():
+                    return
+                text = raw.decode("utf-8", errors="replace") if isinstance(raw, bytes) else str(raw)
+                try:
+                    decoded = json.loads(text)
+                except json.JSONDecodeError:
+                    return
+                if not isinstance(decoded, dict):
+                    return
+                found, val = get_nested_value(decoded, setting_path)
+                if found:
+                    future.set_result(val)
+
+            _schedule_on_loop(self._hass, _process)
 
         unsub = await subscribe_fn(self._hass, self._device_topic, _handle_state, qos=0)
         try:

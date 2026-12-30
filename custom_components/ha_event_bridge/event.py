@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
+from .const import ATTR_RAW_SIGNAL, DOMAIN
 from .device_manager import build_existing_device_info
 from .models import DeviceContext, InputSpec
 
@@ -119,6 +119,12 @@ class HaEventBridgeEventEntity(EventEntity):
                 event_type,
             )
             return
+        _LOGGER.debug(
+            "Firing event '%s' for entity '%s' (raw=%r).",
+            event_type,
+            self.entity_id,
+            attributes.get(ATTR_RAW_SIGNAL),
+        )
         self._trigger_event(event_type, attributes)
         self.async_write_ha_state()
 

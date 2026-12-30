@@ -352,7 +352,31 @@ class FakeDeviceEntry:
     model_id: str | None = None
     sw_version: str | None = None
     name_by_user: str | None = None
-    config_entries: set[str] = field(default_factory=set)
+    config_entry_id: str | None = None
+
+
+class FakeDeviceRegistryView:
+    """Mirrors HA 2026.12 `DeviceRegistry.devices`: iterate entries directly.
+
+    Mapping-style access (`.values()`, id membership) is deprecated upstream;
+    `__contains__` still accepts ids for test convenience.
+    """
+
+    def __init__(self, devices: dict[str, FakeDeviceEntry]) -> None:
+        self._devices = devices
+
+    def __iter__(self):
+        return iter(self._devices.values())
+
+    def __len__(self) -> int:
+        return len(self._devices)
+
+    def __contains__(self, obj: object) -> bool:
+        if isinstance(obj, FakeDeviceEntry):
+            return self._devices.get(obj.id) == obj
+        if isinstance(obj, str):
+            return obj in self._devices
+        return False
 
 
 @dataclass
@@ -365,10 +389,14 @@ class FakeEntityEntry:
 
 class FakeDeviceRegistry:
     def __init__(self, devices: list[FakeDeviceEntry]) -> None:
-        self.devices: dict[str, FakeDeviceEntry] = {d.id: d for d in devices}
+        self._devices: dict[str, FakeDeviceEntry] = {d.id: d for d in devices}
+
+    @property
+    def devices(self) -> FakeDeviceRegistryView:
+        return FakeDeviceRegistryView(self._devices)
 
     def async_get(self, device_id: str) -> FakeDeviceEntry | None:
-        return self.devices.get(device_id)
+        return self._devices.get(device_id)
 
 
 class FakeEntityRegistry:
@@ -393,6 +421,13 @@ class FakeConfigEntries:
         return self._entries.get(entry_id)
 
 
+class FakeLoop:
+    """Event loop stub: `call_soon_threadsafe` runs the callback synchronously."""
+
+    def call_soon_threadsafe(self, fn: Any, *args: Any) -> None:
+        fn(*args)
+
+
 class FakeHass:
     def __init__(
         self,
@@ -403,6 +438,7 @@ class FakeHass:
     ) -> None:
         self.bus = FakeBus()
         self.data: dict[str, Any] = {}
+        self.loop = FakeLoop()
         self.device_registry = FakeDeviceRegistry(devices or [])
         self.entity_registry = FakeEntityRegistry(entities or [])
         self.config_entries = FakeConfigEntries(config_entries or [])

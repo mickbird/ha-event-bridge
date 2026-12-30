@@ -189,7 +189,7 @@ def test_device_registry_association_and_selective_entity_removal() -> None:
         model="Zigbee dual-channel smart switch",
         model_id="MINI-ZB2GS",
         sw_version="1.1.2",
-        config_entries={"mqtt_entry_1"},
+        config_entry_id="mqtt_entry_1",
     )
     native_sw1 = FakeEntityEntry("switch.living_duo_l1", "mqtt", "mqtt_entry_1", "phys_123")
     native_sw2 = FakeEntityEntry("switch.living_duo_l2", "mqtt", "mqtt_entry_1", "phys_123")

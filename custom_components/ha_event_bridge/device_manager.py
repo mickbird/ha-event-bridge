@@ -29,12 +29,13 @@ def build_device_context(
         if ident_domain != DOMAIN:
             integrations.add(ident_domain)
 
-    # Also inspect config entries attached to this device to capture native integration domains
-    if hasattr(hass, "config_entries") and hasattr(device_entry, "config_entries"):
-        for entry_id in device_entry.config_entries:
-            cfg_entry = hass.config_entries.async_get_entry(entry_id)
-            if cfg_entry is not None and cfg_entry.domain != DOMAIN:
-                integrations.add(cfg_entry.domain)
+    # Also inspect the config entry attached to this device to capture the native
+    # integration domain (HA 2026.12: a device belongs to a single config entry).
+    entry_id = getattr(device_entry, "config_entry_id", None)
+    if entry_id and hasattr(hass, "config_entries"):
+        cfg_entry = hass.config_entries.async_get_entry(entry_id)
+        if cfg_entry is not None and cfg_entry.domain != DOMAIN:
+            integrations.add(cfg_entry.domain)
 
     # Preserve ONLY existing native identifiers - never inject a custom domain identifier
     # that could conflict or create a duplicate device registry entry.
@@ -52,7 +53,7 @@ def build_device_context(
         model=device_entry.model,
         model_id=getattr(device_entry, "model_id", None),
         sw_version=device_entry.sw_version,
-        config_entry_id=next(iter(device_entry.config_entries), None),
+        config_entry_id=getattr(device_entry, "config_entry_id", None),
     )
 
 
@@ -72,7 +73,8 @@ def discover_candidate_devices(hass: Any) -> list[DeviceContext]:
 
     dev_reg = dr.async_get(hass)
     candidates: list[DeviceContext] = []
-    for device_entry in dev_reg.devices.values():
+    # HA 2026.12: iterate `devices` directly; mapping access is deprecated.
+    for device_entry in dev_reg.devices:
         # Skip devices that have no identifiers outside our own domain.
         native_idents = [pair for pair in device_entry.identifiers if pair[0] != DOMAIN]
         if not native_idents:
