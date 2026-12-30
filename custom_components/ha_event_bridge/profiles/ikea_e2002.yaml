@@ -1,0 +1,184 @@
+# IKEA E2002 (STYRBAR remote control)
+# Source documentation: https://www.zigbee2mqtt.io/devices/E2001_E2002_E2313.html
+#
+# Verified behavior (Zigbee2MQTT device page):
+# - The remote is documented as model designation E2001/E2002/E2313 with the
+#   description "STYRBAR remote control"; this profile covers the whole family.
+# - Documented actions: `on`, `off`, `brightness_move_up`, `brightness_move_down`,
+#   `brightness_stop`, `arrow_left_click`, `arrow_left_hold`, `arrow_left_release`,
+#   `arrow_right_click`, `arrow_right_hold`, `arrow_right_release`.
+# - ON single press -> `on`; ON long press -> `brightness_move_up` + shared
+#   `brightness_stop`. OFF single press -> `off`; OFF long press ->
+#   `brightness_move_down` + shared `brightness_stop`.
+# - ON/OFF buttons are heavily debounced at the firmware level and cannot be
+#   double-pressed, so no multi_press mapping is declared for them.
+# - Arrow buttons: single press emits `arrow_*_click`; a double press sends TWO
+#   identical `arrow_*_click` frames immediately with no delay, so a double press
+#   is indistinguishable from two single presses (no click-count handler exists).
+#   Long press emits `arrow_*_hold` followed by `arrow_*_release` (hardware
+#   reported, never software-inferred).
+# - `dedup_window_ms: 0` on the arrow mappers keeps BOTH identical click frames
+#   of a double press; ON/OFF keep the shared 80 ms hold dedup window.
+# - Documentation verified on E2313 firmware 2.4.17 against Zigbee2MQTT v2.4.16
+#   with no mapping differences, so no firmware gating is declared.
+
+id: ikea_e2002
+version: "1.0.0"
+name: "IKEA E2002 (STYRBAR Remote Control)"
+description: "Remote profile for IKEA STYRBAR E2002/E2001/E2313 exposing on/off directional holds and left/right arrow click/hold mappings from Zigbee2MQTT action payloads."
+documentation_url: "https://www.zigbee2mqtt.io/devices/E2001_E2002_E2313.html"
+
+match:
+  manufacturers:
+    - "IKEA"
+    - "IKEA of Sweden"
+  model_ids:
+    - "E2002"
+    - "E2001"
+    - "E2313"
+  models:
+    - "E2002"
+    - "E2001"
+    - "E2313"
+    - "STYRBAR remote control"
+  integrations:
+    - "mqtt"
+
+sources:
+  - id: z2m_json_action
+    type: mqtt_z2m
+    json_key: action
+    ignore_empty: true
+
+inputs:
+  - id: button_on
+    name: "On Button (I)"
+    translation_key: button_on
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - single_press
+      - long_press_start
+      - long_press_end
+    software_inferred_events:
+      - long_press_end
+    handler:
+      type: directional_hold
+      params:
+        group_id: ikea_e2002_hold
+        max_hold_seconds: 60
+        dedup_window_ms: 80
+        click_signals:
+          "on": button_on
+          "off": button_off
+        move_signals:
+          brightness_move_up:
+            direction: up
+            input_id: button_on
+          brightness_move_down:
+            direction: down
+            input_id: button_off
+        stop_signals:
+          - brightness_stop
+    limitations:
+      - "ON/OFF are heavily debounced at firmware level; double press cannot be reported."
+      - "long_press_end is attributed via software-tracked active direction because brightness_stop carries no button identifier."
+
+  - id: button_off
+    name: "Off Button (O)"
+    translation_key: button_off
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - single_press
+      - long_press_start
+      - long_press_end
+    software_inferred_events:
+      - long_press_end
+    handler:
+      type: directional_hold
+      params:
+        group_id: ikea_e2002_hold
+        max_hold_seconds: 60
+        dedup_window_ms: 80
+        click_signals:
+          "on": button_on
+          "off": button_off
+        move_signals:
+          brightness_move_up:
+            direction: up
+            input_id: button_on
+          brightness_move_down:
+            direction: down
+            input_id: button_off
+        stop_signals:
+          - brightness_stop
+    limitations:
+      - "ON/OFF are heavily debounced at firmware level; double press cannot be reported."
+      - "long_press_end is attributed via software-tracked active direction because brightness_stop carries no button identifier."
+
+  - id: arrow_left
+    name: "Left Arrow (<)"
+    translation_key: arrow_left
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - single_press
+      - long_press_start
+      - long_press_end
+    handler:
+      type: action_mapper
+      params:
+        dedup_window_ms: 0
+    mappings:
+      - raw_value: arrow_left_click
+        event_type: single_press
+        note: "Single press emits one click frame; a double press sends two identical click frames and both are reported as single presses."
+      - raw_value: arrow_left_hold
+        event_type: long_press_start
+        note: "Long press start; the hardware sends a matching release frame."
+      - raw_value: arrow_left_release
+        event_type: long_press_end
+        note: "Long press end is hardware-reported (arrow_left_release), never software-inferred."
+    limitations:
+      - "Double press cannot be distinguished from two single presses (identical frames, no click count)."
+
+  - id: arrow_right
+    name: "Right Arrow (>)"
+    translation_key: arrow_right
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - single_press
+      - long_press_start
+      - long_press_end
+    handler:
+      type: action_mapper
+      params:
+        dedup_window_ms: 0
+    mappings:
+      - raw_value: arrow_right_click
+        event_type: single_press
+        note: "Single press emits one click frame; a double press sends two identical click frames and both are reported as single presses."
+      - raw_value: arrow_right_hold
+        event_type: long_press_start
+        note: "Long press start; the hardware sends a matching release frame."
+      - raw_value: arrow_right_release
+        event_type: long_press_end
+        note: "Long press end is hardware-reported (arrow_right_release), never software-inferred."
+    limitations:
+      - "Double press cannot be distinguished from two single presses (identical frames, no click count)."
+
+hardware_settings: []
+
+limitations:
+  - "No hardware configuration changes are required for the IKEA STYRBAR remote."
+  - "ON/OFF buttons are heavily debounced at firmware level and cannot be double-pressed."
+  - "Arrow double press emits two identical click frames; no click-count distinction is possible."
+  - "brightness_stop is shared between ON/OFF; release attribution relies on tracking active hold direction."
+  - "If the device disconnects or times out during a hold, stale active state is cleared without fabricating a release event."
+
+hardware_validation_notes:
+  - "Verify the exact E2002 firmware version and that it emits the documented action set."
+  - "Verify double press behavior on the arrow buttons (two identical click frames)."
+  - "Verify behavior when pressing and holding ON and OFF buttons simultaneously."

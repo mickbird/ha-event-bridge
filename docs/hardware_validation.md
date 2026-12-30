@@ -31,6 +31,14 @@ Complete the checks below on live hardware before declaring any device behavior 
 - [ ] Test rapid direction switch (`I` hold → `O` hold) and simultaneous button press behavior.
 - [ ] Confirm `brightness_stop` arrival timing and `hold_duration_ms` accuracy.
 
+## IKEA `E2002` (STYRBAR Remote Control)
+- [ ] Confirm the exact E2002 firmware version and that it emits the documented action set (`on`, `off`, `brightness_move_up`, `brightness_move_down`, `brightness_stop`, `arrow_*_click`, `arrow_*_hold`, `arrow_*_release`).
+- [ ] Verify arrow double press sends two identical `arrow_*_click` frames immediately (no click-count distinction).
+- [ ] Confirm ON/OFF firmware debounce behavior (double press cannot be reported).
+- [ ] Test pressing and holding ON and OFF buttons simultaneously.
+- [ ] Confirm `arrow_*_release` arrival timing after `arrow_*_hold` and `hold_duration_ms` accuracy.
+- [ ] Separately validate `E2001` and `E2313` firmware variants before relying on family-wide coverage.
+
 ## Home Assistant 2026.12 Runtime
 - [ ] Verify `HaEventBridgeEventEntity` registration, `EventDeviceClass.BUTTON` UI presentation, and `button.pressed` / automation triggers on live HA 2026.12.
 - [ ] Verify `strings.json`, `translations/en.json`, and `translations/fr.json` render cleanly in ConfigFlow and OptionsFlow.

@@ -145,6 +145,41 @@ async def test_fixture_replay_ikea_e1743() -> None:
     ]
 
 
+async def test_fixture_replay_ikea_e2002() -> None:
+    res = await _replay_fixture(
+        "ikea_e2002",
+        "ikea_e2002_mqtt.json",
+        [
+            "battery_only",
+            "on",
+            "brightness_move_up",
+            "brightness_stop",
+            "off",
+            "brightness_move_down",
+            "brightness_stop",
+            "arrow_left_click",
+            "arrow_left_click",
+            "arrow_right_hold",
+            "arrow_right_release",
+            "empty_action_clear",
+        ],
+        "2.4.17",
+    )
+    assert [e for e, _ in res["button_on"]] == [
+        "single_press",
+        "long_press_start",
+        "long_press_end",
+    ]
+    assert [e for e, _ in res["button_off"]] == [
+        "single_press",
+        "long_press_start",
+        "long_press_end",
+    ]
+    # Two identical click frames of a double press are both reported.
+    assert [e for e, _ in res["arrow_left"]] == ["single_press", "single_press"]
+    assert [e for e, _ in res["arrow_right"]] == ["long_press_start", "long_press_end"]
+
+
 def test_device_registry_association_and_selective_entity_removal() -> None:
     dev_entry = FakeDeviceEntry(
         id="phys_123",

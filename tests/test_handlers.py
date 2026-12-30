@@ -126,6 +126,58 @@ def test_directional_hold_handler_full_state_machine() -> None:
     assert hm.handlers == {}
 
 
+def test_ikea_e2002_shared_hold_and_arrow_mappings() -> None:
+    mgr = make_profile_manager()
+    profile = mgr.get_profile("ikea_e2002")
+    assert profile is not None
+
+    dev = _make_dev("e2002_1", "E2002", "IKEA", "2.4.17")
+    pub = EventPublisher(dev.device_id)
+    for inp in profile.inputs:
+        pub.register_input(inp.id, inp.event_types)
+
+    events: list[tuple[str, str, dict]] = []
+    for iid in ("button_on", "button_off", "arrow_left", "arrow_right"):
+        pub.subscribe(iid, lambda et, a, input_id=iid: events.append((input_id, et, a)))
+
+    hm = HandlerManager(dev, profile, pub)
+    # ON/OFF single presses and holds share the directional_hold group.
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "on", 1.0))
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "brightness_move_up", 2.0))
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "brightness_stop", 3.5))
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "off", 4.0))
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "brightness_move_down", 5.0))
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "brightness_stop", 6.0))
+    # Arrow double press sends two identical click frames; both must pass (dedup 0).
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "arrow_left_click", 7.0))
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "arrow_left_click", 7.001))
+    # Arrow hold/release are hardware-reported, never software-inferred.
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "arrow_right_hold", 8.0))
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "arrow_right_release", 9.0))
+    # Unmapped signals on one handler group must not leak into other inputs.
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "brightness_move_up", 10.0))
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "brightness_stop", 11.0))
+
+    assert [(b, e) for b, e, _ in events] == [
+        ("button_on", "single_press"),
+        ("button_on", "long_press_start"),
+        ("button_on", "long_press_end"),
+        ("button_off", "single_press"),
+        ("button_off", "long_press_start"),
+        ("button_off", "long_press_end"),
+        ("arrow_left", "single_press"),
+        ("arrow_left", "single_press"),
+        ("arrow_right", "long_press_start"),
+        ("arrow_right", "long_press_end"),
+        ("button_on", "long_press_start"),
+        ("button_on", "long_press_end"),
+    ]
+    assert events[2][2]["hold_duration_ms"] == 1500
+    assert events[2][2]["software_inferred"] is True
+    # Hardware-reported arrow release carries no software_inferred attribute.
+    assert "software_inferred" not in events[9][2]
+
+
 def test_event_publisher_rejects_invalid_and_deprecated_events() -> None:
     pub = EventPublisher("dev_1")
     pub.register_input("btn", ("single_press", "multi_press"))

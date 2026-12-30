@@ -1,0 +1,21 @@
+{
+  "device": "IKEA E2002 (STYRBAR remote control)",
+  "source": "https://www.zigbee2mqtt.io/devices/E2001_E2002_E2313.html",
+  "hardware_validation_required": true,
+  "note": "Constructed from documented Zigbee2MQTT E2001/E2002/E2313 action values. Not captured from physical hardware.",
+  "payloads": {
+    "on": "{\"battery\": 91, \"action\": \"on\"}",
+    "off": "{\"battery\": 91, \"action\": \"off\"}",
+    "brightness_move_up": "{\"action\": \"brightness_move_up\"}",
+    "brightness_move_down": "{\"action\": \"brightness_move_down\"}",
+    "brightness_stop": "{\"action\": \"brightness_stop\"}",
+    "arrow_left_click": "{\"action\": \"arrow_left_click\"}",
+    "arrow_left_hold": "{\"action\": \"arrow_left_hold\"}",
+    "arrow_left_release": "{\"action\": \"arrow_left_release\"}",
+    "arrow_right_click": "{\"action\": \"arrow_right_click\"}",
+    "arrow_right_hold": "{\"action\": \"arrow_right_hold\"}",
+    "arrow_right_release": "{\"action\": \"arrow_right_release\"}",
+    "empty_action_clear": "{\"action\": \"\"}",
+    "battery_only": "{\"battery\": 91}"
+  }
+}

@@ -81,6 +81,7 @@ This repository is distributed exclusively as a **HACS Custom Repository**.
 | `ZBMINIR2` | SONOFF | 1 (`channel_1`) | `action_mapper` | `detach_relay_mode` (required), `external_trigger_mode` (preferred) | No release signal after `long_press`; multi-click depends on firmware >= 1.1.0 |
 | `MINI-ZB2GS` | SONOFF | 2 (`channel_1`, `channel_2`) | `action_mapper` | Independent per-channel `detach_relay_outlet1/2` & `external_trigger_mode_l1/l2` | `double_click_l*`/`long_press_l*`/Follow ON/OFF require firmware >= 1.1.2 |
 | `E1743` | IKEA | 2 (`button_on`, `button_off`) | `directional_hold` | None | `brightness_stop` attributed via active hold direction (software-inferred) |
+| `E2002` (also `E2001`/`E2313`) | IKEA | 4 (`button_on`, `button_off`, `arrow_left`, `arrow_right`) | `directional_hold` + `action_mapper` | None | Arrow double press sends two identical click frames (reported as two single presses); ON/OFF firmware-debounced |
 
 ## Reporting Bugs & Issues
 

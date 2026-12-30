@@ -143,6 +143,30 @@
             }
           }
         }
+      },
+      "arrow_left": {
+        "name": "Left arrow (<)",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
+      },
+      "arrow_right": {
+        "name": "Right arrow (>)",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Single press",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
+            }
+          }
+        }
       }
     }
   }

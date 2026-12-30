@@ -44,3 +44,18 @@
 - **Virtual entities**: 2 independent entities (`On Button (I)`, `Off Button (O)`) sharing one `directional_hold` handler instance.
 - **Hardware settings**: None required.
 - **Key limitations**: `long_press_end` is marked `software_inferred: true` because `brightness_stop` carries no button identifier. Stale active state is cleared on disconnect, reload, direction change, or timeout (`max_hold_seconds`).
+
+## IKEA `E2002` (STYRBAR Remote Control)
+- **Reference**: https://www.zigbee2mqtt.io/devices/E2001_E2002_E2313.html
+- **Profile**: `ikea_e2002.yaml`
+- **Family coverage**: Zigbee2MQTT documents the remote under the model designation `E2001`/`E2002`/`E2313` ("STYRBAR remote control"); the profile matches all three identically.
+- **Virtual entities**: 4 independent entities — `On Button (I)` and `Off Button (O)` share one `directional_hold` handler instance; `Left Arrow (<)` and `Right Arrow (>)` use independent `action_mapper` handlers.
+- **Event mapping**:
+  - `on` → `button_on` `single_press`; long press → `brightness_move_up` + shared `brightness_stop` → `long_press_start` / software-inferred `long_press_end`.
+  - `off` → `button_off` `single_press`; long press → `brightness_move_down` + shared `brightness_stop` → `long_press_start` / software-inferred `long_press_end`.
+  - `arrow_*_click` → `arrow_*` `single_press`; `arrow_*_hold` → `long_press_start`; `arrow_*_release` → `long_press_end` (hardware-reported, never software-inferred).
+- **Hardware settings**: None required. Documentation verified on E2313 firmware `2.4.17` against Zigbee2MQTT `v2.4.16` with no mapping differences, so no firmware gating is declared.
+- **Key limitations**:
+  - ON/OFF buttons are heavily debounced at firmware level and cannot be double-pressed (no `multi_press`).
+  - Arrow double press sends **two identical `arrow_*_click` frames immediately** with no click count, so it is indistinguishable from two single presses; the arrow mappers use `dedup_window_ms: 0` so both frames are reported.
+  - `brightness_stop` is shared between ON/OFF; release attribution relies on tracking the active hold direction.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from custom_components.ha_event_bridge.const import (
     HANDLER_ACTION_MAPPER,
+    HANDLER_DIRECTIONAL_HOLD,
     SOURCE_TYPE_HA_STATE,
     SOURCE_TYPE_MQTT_Z2M,
 )
@@ -32,6 +33,7 @@ def test_builtin_yaml_profiles_load_and_validate() -> None:
         "sonoff_zbminir2",
         "sonoff_mini_zb2gs",
         "ikea_e1743",
+        "ikea_e2002",
     }
 
     # MINI-ZBDIM must NOT claim following(on/off) or detach_relay_mode.
@@ -68,8 +70,24 @@ def test_builtin_yaml_profiles_load_and_validate() -> None:
     assert [i.id for i in e1743.inputs] == ["button_on", "button_off"]
     assert e1743.hardware_settings == ()
 
+    # IKEA E2002 exposes on/off (shared directional_hold) + 2 arrow action mappers.
+    e2002 = profiles["ikea_e2002"]
+    assert [i.id for i in e2002.inputs] == ["button_on", "button_off", "arrow_left", "arrow_right"]
+    assert e2002.hardware_settings == ()
+    by_id = {i.id: i for i in e2002.inputs}
+    assert by_id["button_on"].handler.handler_type == HANDLER_DIRECTIONAL_HOLD
+    assert by_id["button_off"].handler.handler_type == HANDLER_DIRECTIONAL_HOLD
+    assert by_id["arrow_left"].handler.handler_type == HANDLER_ACTION_MAPPER
+    assert by_id["arrow_right"].handler.handler_type == HANDLER_ACTION_MAPPER
+    # Arrow mappers must not dedup so a double press emits both identical frames.
+    assert by_id["arrow_left"].handler.params["dedup_window_ms"] == 0
+    assert by_id["arrow_right"].handler.params["dedup_window_ms"] == 0
+    # Arrow double press cannot be distinguished; no multi_press declared.
+    assert "multi_press" not in by_id["arrow_left"].event_types
+    assert "multi_press" not in by_id["button_on"].event_types
 
-def test_device_matching_all_four_models() -> None:
+
+def test_device_matching_all_models() -> None:
     mgr = make_profile_manager()
 
     cases = [
@@ -124,6 +142,19 @@ def test_device_matching_all_four_models() -> None:
                 sw_version="2.3.079",
             ),
             "ikea_e1743",
+        ),
+        (
+            DeviceContext(
+                device_id="d6",
+                name="Living Remote",
+                identifiers=frozenset({("mqtt", "zigbee2mqtt_0x6")}),
+                integrations=frozenset({"mqtt"}),
+                manufacturer="IKEA of Sweden",
+                model="STYRBAR remote control",
+                model_id="E2002",
+                sw_version="2.4.17",
+            ),
+            "ikea_e2002",
         ),
     ]
 

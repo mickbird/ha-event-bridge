@@ -143,6 +143,30 @@
             }
           }
         }
+      },
+      "arrow_left": {
+        "name": "Flèche gauche (<)",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Appui simple",
+              "long_press_start": "Début d'appui long",
+              "long_press_end": "Fin d'appui long"
+            }
+          }
+        }
+      },
+      "arrow_right": {
+        "name": "Flèche droite (>)",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "single_press": "Appui simple",
+              "long_press_start": "Début d'appui long",
+              "long_press_end": "Fin d'appui long"
+            }
+          }
+        }
       }
     }
   }
