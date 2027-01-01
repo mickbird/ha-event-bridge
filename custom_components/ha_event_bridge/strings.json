@@ -62,12 +62,12 @@
       "init": {
         "title": "HA Event Bridge options",
         "data": {
-          "mqtt_base_topic": "MQTT / Zigbee2MQTT base topic",
-          "mqtt_topic": "Device MQTT topic override",
+          "mqtt_base_topic": "[%key:component::ha_event_bridge::config::step::user::data::mqtt_base_topic%]",
+          "mqtt_topic": "[%key:component::ha_event_bridge::config::step::profile::data::mqtt_topic%]",
           "dedup_window_ms": "Duplicate suppression window (ms)",
           "max_hold_seconds": "Maximum active hold timeout (seconds)",
           "restore_on_remove": "Restore original hardware settings on removal",
-          "mappings_text": "Signal mappings (one per line)"
+          "mappings_text": "[%key:component::ha_event_bridge::config::step::manual_profile::data::mappings_text%]"
         }
       }
     }
