@@ -34,6 +34,7 @@ def test_builtin_yaml_profiles_load_and_validate() -> None:
         "sonoff_mini_zb2gs",
         "ikea_e1743",
         "ikea_e2002",
+        "enocean_ptm_215z",
     }
 
     # MINI-ZBDIM must NOT claim following(on/off) or detach_relay_mode.
@@ -85,6 +86,37 @@ def test_builtin_yaml_profiles_load_and_validate() -> None:
     # Arrow double press cannot be distinguished; no multi_press declared.
     assert "multi_press" not in by_id["arrow_left"].event_types
     assert "multi_press" not in by_id["button_on"].event_types
+
+    # PTM 215Z exposes 6 logical buttons, physical press/release frames only.
+    ptm = profiles["enocean_ptm_215z"]
+    assert [i.id for i in ptm.inputs] == [
+        "top_left",
+        "top_right",
+        "top_left_right",
+        "bottom_left",
+        "bottom_right",
+        "bottom_left_right",
+    ]
+    assert ptm.hardware_settings == ()
+    for inp in ptm.inputs:
+        assert inp.event_types == ("press_start", "press_end")
+        assert inp.handler.handler_type == HANDLER_ACTION_MAPPER
+        # Every documented frame is unique; no dedup window may suppress presses.
+        assert inp.handler.params["dedup_window_ms"] == 0
+    ptm_by_id = {i.id: i for i in ptm.inputs}
+    assert [m.raw_value for m in ptm_by_id["top_left"].mappings] == ["press_1", "release_1"]
+    assert [m.event_type for m in ptm_by_id["top_left"].mappings] == ["press_start", "press_end"]
+    assert [m.raw_value for m in ptm_by_id["top_left_right"].mappings] == [
+        "press_1_and_3",
+        "release_1_and_3",
+    ]
+    assert [m.raw_value for m in ptm_by_id["bottom_left_right"].mappings] == [
+        "press_2_and_4",
+        "release_2_and_4",
+    ]
+    # press_energy_bar is documented but intentionally not mapped.
+    all_raw = {m.raw_value for i in ptm.inputs for m in i.mappings}
+    assert "press_energy_bar" not in all_raw
 
 
 def test_device_matching_all_models() -> None:
@@ -155,6 +187,19 @@ def test_device_matching_all_models() -> None:
                 sw_version="2.4.17",
             ),
             "ikea_e2002",
+        ),
+        (
+            DeviceContext(
+                device_id="d7",
+                name="Wall Pushbutton",
+                identifiers=frozenset({("mqtt", "zigbee2mqtt_0x7")}),
+                integrations=frozenset({"mqtt"}),
+                manufacturer="EnOcean",
+                model="Pushbutton transmitter module",
+                model_id="PTM 215Z",
+                sw_version=None,
+            ),
+            "enocean_ptm_215z",
         ),
     ]
 

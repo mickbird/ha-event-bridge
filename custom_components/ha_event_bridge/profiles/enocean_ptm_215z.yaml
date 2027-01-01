@@ -1,0 +1,196 @@
+# EnOcean PTM 215Z (Green Power pushbutton transmitter module)
+# Source documentation: https://www.zigbee2mqtt.io/devices/PTM_215Z.html
+#
+# Verified behavior (Zigbee2MQTT device page):
+# - Four physical buttons: `1 = A0` (top left), `2 = A1` (bottom left),
+#   `3 = B0` (top right), `4 = B1` (bottom right).
+# - Documented read-only actions: `press_1`, `release_1`, `press_2`, `release_2`,
+#   `press_3`, `release_3`, `press_4`, `release_4`, `press_1_and_3`,
+#   `release_1_and_3`, `press_2_and_4`, `release_2_and_4`, `press_energy_bar`.
+# - A "press" is registered by holding the button contact and then pushing the
+#   energy bar; the `action` value is read-only (no `/get` or `/set` endpoints).
+# - Six logical buttons are exposed: the four single buttons plus the two
+#   documented combinations (`1_and_3` = A0 + B0, `2_and_4` = A1 + B1).
+# - Each documented frame is unique (press vs release carry distinct values) and
+#   no duplicate-frame behavior is documented, so `dedup_window_ms: 0` keeps
+#   every genuine frame; a nonzero window would suppress rapid real presses.
+# - `press_energy_bar` is documented but not mapped (no requested virtual
+#   entity); see limitations.
+# - Green Power caveats: messages must be translated by a Hue / IKEA Tradfri
+#   device; Green Power devices do not support binding and are absent from
+#   network scans. Pairing holds the button for the target channel for 7 s;
+#   factory reset presses all buttons simultaneously for 7 s.
+# - White-label variants (Niko 91004, NodOn CWS-4-1-01_HUE, Vimar 03906,
+#   Sunricher SR-ZGP2801K4-FOH-E, Sunricher SR-ZG2833PAC, LED-Trading 9125,
+#   Feller 4120.2.S.FMI.61, Namron 4512727, Senic & Gira 100120) share this
+#   hardware but their exact `model_id` strings are unverified, so they are NOT
+#   added to the match criteria.
+
+id: enocean_ptm_215z
+version: "1.0.0"
+name: "EnOcean PTM 215Z (Green Power Pushbutton)"
+description: "Green Power pushbutton profile for EnOcean PTM 215Z exposing six logical buttons (single and combined pairs) from Zigbee2MQTT action payloads."
+documentation_url: "https://www.zigbee2mqtt.io/devices/PTM_215Z.html"
+
+match:
+  manufacturers:
+    - "EnOcean"
+  model_ids:
+    - "PTM 215Z"
+  models:
+    - "PTM 215Z"
+    - "Pushbutton transmitter module"
+  integrations:
+    - "mqtt"
+
+sources:
+  - id: z2m_json_action
+    type: mqtt_z2m
+    json_key: action
+    ignore_empty: true
+
+inputs:
+  - id: top_left
+    name: "Top Left Button (A0)"
+    translation_key: top_left
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - press_start
+      - press_end
+    handler:
+      type: action_mapper
+      params:
+        dedup_window_ms: 0
+    mappings:
+      - raw_value: press_1
+        event_type: press_start
+        note: "Button 1 (A0, top left) contact held and energy bar pushed."
+      - raw_value: release_1
+        event_type: press_end
+        note: "Button 1 (A0) released; hardware-reported, never software-inferred."
+    limitations:
+      - "Only physical press/release frames are exposed; no gesture layer is fabricated."
+
+  - id: top_right
+    name: "Top Right Button (B0)"
+    translation_key: top_right
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - press_start
+      - press_end
+    handler:
+      type: action_mapper
+      params:
+        dedup_window_ms: 0
+    mappings:
+      - raw_value: press_3
+        event_type: press_start
+        note: "Button 3 (B0, top right) contact held and energy bar pushed."
+      - raw_value: release_3
+        event_type: press_end
+        note: "Button 3 (B0) released; hardware-reported, never software-inferred."
+    limitations:
+      - "Only physical press/release frames are exposed; no gesture layer is fabricated."
+
+  - id: top_left_right
+    name: "Top Left + Right (A0 + B0)"
+    translation_key: top_left_right
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - press_start
+      - press_end
+    handler:
+      type: action_mapper
+      params:
+        dedup_window_ms: 0
+    mappings:
+      - raw_value: press_1_and_3
+        event_type: press_start
+        note: "Documented combination action for buttons 1 (A0) and 3 (B0) pressed together."
+      - raw_value: release_1_and_3
+        event_type: press_end
+        note: "Documented combination release for buttons 1 (A0) and 3 (B0)."
+    limitations:
+      - "Whether individual press_1 / press_3 frames also accompany the combined frame is unverified."
+
+  - id: bottom_left
+    name: "Bottom Left Button (A1)"
+    translation_key: bottom_left
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - press_start
+      - press_end
+    handler:
+      type: action_mapper
+      params:
+        dedup_window_ms: 0
+    mappings:
+      - raw_value: press_2
+        event_type: press_start
+        note: "Button 2 (A1, bottom left) contact held and energy bar pushed."
+      - raw_value: release_2
+        event_type: press_end
+        note: "Button 2 (A1) released; hardware-reported, never software-inferred."
+    limitations:
+      - "Only physical press/release frames are exposed; no gesture layer is fabricated."
+
+  - id: bottom_right
+    name: "Bottom Right Button (B1)"
+    translation_key: bottom_right
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - press_start
+      - press_end
+    handler:
+      type: action_mapper
+      params:
+        dedup_window_ms: 0
+    mappings:
+      - raw_value: press_4
+        event_type: press_start
+        note: "Button 4 (B1, bottom right) contact held and energy bar pushed."
+      - raw_value: release_4
+        event_type: press_end
+        note: "Button 4 (B1) released; hardware-reported, never software-inferred."
+    limitations:
+      - "Only physical press/release frames are exposed; no gesture layer is fabricated."
+
+  - id: bottom_left_right
+    name: "Bottom Left + Right (A1 + B1)"
+    translation_key: bottom_left_right
+    source_ids:
+      - z2m_json_action
+    event_types:
+      - press_start
+      - press_end
+    handler:
+      type: action_mapper
+      params:
+        dedup_window_ms: 0
+    mappings:
+      - raw_value: press_2_and_4
+        event_type: press_start
+        note: "Documented combination action for buttons 2 (A1) and 4 (B1) pressed together."
+      - raw_value: release_2_and_4
+        event_type: press_end
+        note: "Documented combination release for buttons 2 (A1) and 4 (B1)."
+    limitations:
+      - "Whether individual press_2 / press_4 frames also accompany the combined frame is unverified."
+
+hardware_settings: []
+
+limitations:
+  - "The `action` value is read-only; no hardware settings can be written via MQTT."
+  - "The documented `press_energy_bar` action is not mapped to any virtual entity."
+  - "Green Power messages must be translated by a Hue / IKEA Tradfri device; pairing and factory reset use timed multi-button holds."
+  - "White-label variants share this hardware but are not auto-matched until their exact model IDs are hardware-verified."
+
+hardware_validation_notes:
+  - "Confirm the exact action set (press_1..4, release_1..4, press_1_and_3, release_1_and_3, press_2_and_4, release_2_and_4, press_energy_bar) on the target firmware."
+  - "Verify whether individual single-button frames accompany the combined press_1_and_3 / press_2_and_4 frames."
+  - "Verify Green Power translation via the Hue / IKEA Tradfri bridge and 7 s pairing / factory reset procedures."

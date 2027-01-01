@@ -180,6 +180,43 @@ async def test_fixture_replay_ikea_e2002() -> None:
     assert [e for e, _ in res["arrow_right"]] == ["long_press_start", "long_press_end"]
 
 
+async def test_fixture_replay_enocean_ptm_215z() -> None:
+    res = await _replay_fixture(
+        "enocean_ptm_215z",
+        "enocean_ptm_215z_mqtt.json",
+        [
+            "press_1",
+            "release_1",
+            "press_3",
+            "release_3",
+            "press_1_and_3",
+            "release_1_and_3",
+            "press_2",
+            "release_2",
+            "press_4",
+            "release_4",
+            "press_2_and_4",
+            "release_2_and_4",
+            "press_energy_bar",
+            "empty_action_clear",
+        ],
+        None,
+    )
+    expected = ["press_start", "press_end"]
+    assert [e for e, _ in res["top_left"]] == expected
+    assert [e for e, _ in res["top_right"]] == expected
+    assert [e for e, _ in res["top_left_right"]] == expected
+    assert [e for e, _ in res["bottom_left"]] == expected
+    assert [e for e, _ in res["bottom_right"]] == expected
+    assert [e for e, _ in res["bottom_left_right"]] == expected
+    # Documented but unmapped press_energy_bar must not trigger any entity.
+    total = sum(len(events) for events in res.values())
+    assert total == 12
+    # Raw signal attribution is preserved on every emitted event.
+    assert res["top_left"][0][1]["raw_signal"] == "press_1"
+    assert res["bottom_left_right"][1][1]["raw_signal"] == "release_2_and_4"
+
+
 def test_device_registry_association_and_selective_entity_removal() -> None:
     dev_entry = FakeDeviceEntry(
         id="phys_123",

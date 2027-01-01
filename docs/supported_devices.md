@@ -59,3 +59,16 @@
   - ON/OFF buttons are heavily debounced at firmware level and cannot be double-pressed (no `multi_press`).
   - Arrow double press sends **two identical `arrow_*_click` frames immediately** with no click count, so it is indistinguishable from two single presses; the arrow mappers use `dedup_window_ms: 0` so both frames are reported.
   - `brightness_stop` is shared between ON/OFF; release attribution relies on tracking the active hold direction.
+
+## EnOcean `PTM 215Z` (Green Power Pushbutton)
+- **Reference**: https://www.zigbee2mqtt.io/devices/PTM_215Z.html
+- **Profile**: `enocean_ptm_215z.yaml`
+- **Physical buttons**: 4 (`1 = A0` top left, `2 = A1` bottom left, `3 = B0` top right, `4 = B1` bottom right); a press is registered by holding the contact and then pushing the energy bar.
+- **Virtual entities**: 6 independent entities — the four single buttons plus the two documented combinations (`press_1_and_3` / `release_1_and_3` = A0 + B0, `press_2_and_4` / `release_2_and_4` = A1 + B1).
+- **Event mapping**: each documented frame maps to the physical layer only — `press_*` → `press_start`, `release_*` → `press_end`. No gesture layer (`single_press`, `multi_press`, `long_press_*`) is fabricated.
+- **Hardware settings**: None — the `action` value is read-only (no `/get` or `/set` endpoints).
+- **Key limitations**:
+  - The documented `press_energy_bar` action is intentionally not mapped to any virtual entity.
+  - Whether individual single-button frames accompany the combined `press_1_and_3` / `press_2_and_4` frames is unverified.
+  - Green Power messages must be translated by a Hue / IKEA Tradfri device; Green Power devices do not support binding and are absent from network scans. Pairing holds the button for the target channel for 7 s; factory reset presses all buttons simultaneously for 7 s.
+  - White-label variants (Niko 91004, NodOn CWS-4-1-01_HUE, Vimar 03906, Sunricher SR-ZGP2801K4-FOH-E, Sunricher SR-ZG2833PAC, LED-Trading 9125, Feller 4120.2.S.FMI.61, Namron 4512727, Senic & Gira 100120) share this hardware but are intentionally **not** auto-matched until their exact model IDs are hardware-verified.

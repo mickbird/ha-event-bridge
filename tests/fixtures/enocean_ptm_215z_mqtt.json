@@ -1,0 +1,22 @@
+{
+  "device": "EnOcean PTM 215Z (Green Power pushbutton transmitter module)",
+  "source": "https://www.zigbee2mqtt.io/devices/PTM_215Z.html",
+  "hardware_validation_required": true,
+  "note": "Constructed from documented Zigbee2MQTT PTM 215Z action values. Not captured from physical hardware.",
+  "payloads": {
+    "press_1": "{\"action\": \"press_1\"}",
+    "release_1": "{\"action\": \"release_1\"}",
+    "press_2": "{\"action\": \"press_2\"}",
+    "release_2": "{\"action\": \"release_2\"}",
+    "press_3": "{\"action\": \"press_3\"}",
+    "release_3": "{\"action\": \"release_3\"}",
+    "press_4": "{\"action\": \"press_4\"}",
+    "release_4": "{\"action\": \"release_4\"}",
+    "press_1_and_3": "{\"action\": \"press_1_and_3\"}",
+    "release_1_and_3": "{\"action\": \"release_1_and_3\"}",
+    "press_2_and_4": "{\"action\": \"press_2_and_4\"}",
+    "release_2_and_4": "{\"action\": \"release_2_and_4\"}",
+    "press_energy_bar": "{\"action\": \"press_energy_bar\"}",
+    "empty_action_clear": "{\"action\": \"\"}"
+  }
+}

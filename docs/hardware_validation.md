@@ -39,6 +39,14 @@ Complete the checks below on live hardware before declaring any device behavior 
 - [ ] Confirm `arrow_*_release` arrival timing after `arrow_*_hold` and `hold_duration_ms` accuracy.
 - [ ] Separately validate `E2001` and `E2313` firmware variants before relying on family-wide coverage.
 
+## EnOcean `PTM 215Z` (Green Power Pushbutton)
+- [ ] Confirm the exact action set on target firmware (`press_1`..`press_4`, `release_1`..`release_4`, `press_1_and_3`, `release_1_and_3`, `press_2_and_4`, `release_2_and_4`, `press_energy_bar`).
+- [ ] Verify whether individual single-button frames accompany the combined `press_1_and_3` / `press_2_and_4` frames.
+- [ ] Verify Green Power translation via the Hue / IKEA Tradfri bridge (messages are not translated by arbitrary coordinators).
+- [ ] Verify the 7 s pairing hold per channel and the 7 s all-buttons factory reset.
+- [ ] Confirm whether `press_energy_bar` should be exposed as an additional virtual entity.
+- [ ] Separately validate white-label variants (Niko 91004, NodOn CWS-4-1-01_HUE, Vimar 03906, Sunricher SR-ZGP2801K4-FOH-E, Sunricher SR-ZG2833PAC, LED-Trading 9125, Feller 4120.2.S.FMI.61, Namron 4512727, Senic & Gira 100120) and add their exact model IDs to the profile once verified.
+
 ## Home Assistant 2026.12 Runtime
 - [ ] Verify `HaEventBridgeEventEntity` registration, `EventDeviceClass.BUTTON` UI presentation, and `button.pressed` / automation triggers on live HA 2026.12.
 - [ ] Verify `strings.json`, `translations/en.json`, and `translations/fr.json` render cleanly in ConfigFlow and OptionsFlow.
