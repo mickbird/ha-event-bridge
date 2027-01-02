@@ -10,7 +10,7 @@ from ..const import HANDLER_ACTION_MAPPER, HANDLER_DIRECTIONAL_HOLD
 from ..event_publisher import EventPublisher
 from ..models import DeviceContext, DeviceProfile, EmittedEvent, InputSpec, RawSignal
 from .action_mapper import ActionMapperHandler
-from .base import EventHandler, HandlerContext
+from .base import EventHandler, HandlerContext, ScheduleCallback
 from .directional_hold import DirectionalHoldHandler
 
 _LOGGER = logging.getLogger(__name__)
@@ -45,12 +45,14 @@ class HandlerManager:
         *,
         dedup_window_ms: int = 0,
         max_hold_seconds: float | None = None,
+        schedule_fn: ScheduleCallback | None = None,
     ) -> None:
         self._device = device
         self._profile = profile
         self._publisher = publisher
         self._dedup_window_ms = dedup_window_ms
         self._max_hold_seconds = max_hold_seconds
+        self._schedule_fn = schedule_fn
         self._handlers: dict[str, EventHandler] = {}
         self._source_to_handlers: dict[str, list[EventHandler]] = {}
         self._setup_handlers()
@@ -78,12 +80,16 @@ class HandlerManager:
             cls = _HANDLER_CLASSES.get(handler_type)
             if cls is None:
                 raise ValueError(f"Unsupported handler type '{handler_type}'.")
+            extra: dict[str, Any] = {}
+            if self._schedule_fn is not None:
+                extra["schedule_fn"] = self._schedule_fn
             ctx = HandlerContext(
                 device_id=self._device.device_id,
                 sw_version=self._device.sw_version,
                 inputs=inputs_map,
                 publish=self._publisher.publish,
                 dedup_window_ms=self._dedup_window_ms,
+                extra=extra,
             )
             handler = cls(ctx, params)
             self._handlers[key] = handler

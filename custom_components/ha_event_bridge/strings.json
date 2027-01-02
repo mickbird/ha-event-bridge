@@ -174,7 +174,9 @@
           "event_type": {
             "state": {
               "press_start": "Press start",
-              "press_end": "Press end"
+              "press_end": "Press end",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
             }
           }
         }
@@ -185,7 +187,9 @@
           "event_type": {
             "state": {
               "press_start": "Press start",
-              "press_end": "Press end"
+              "press_end": "Press end",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
             }
           }
         }
@@ -196,7 +200,9 @@
           "event_type": {
             "state": {
               "press_start": "Press start",
-              "press_end": "Press end"
+              "press_end": "Press end",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
             }
           }
         }
@@ -207,7 +213,9 @@
           "event_type": {
             "state": {
               "press_start": "Press start",
-              "press_end": "Press end"
+              "press_end": "Press end",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
             }
           }
         }
@@ -218,7 +226,9 @@
           "event_type": {
             "state": {
               "press_start": "Press start",
-              "press_end": "Press end"
+              "press_end": "Press end",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
             }
           }
         }
@@ -229,7 +239,9 @@
           "event_type": {
             "state": {
               "press_start": "Press start",
-              "press_end": "Press end"
+              "press_end": "Press end",
+              "long_press_start": "Long press start",
+              "long_press_end": "Long press end"
             }
           }
         }

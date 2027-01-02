@@ -45,6 +45,7 @@ Complete the checks below on live hardware before declaring any device behavior 
 - [ ] Verify Green Power translation via the Hue / IKEA Tradfri bridge (messages are not translated by arbitrary coordinators).
 - [ ] Verify the 7 s pairing hold per channel and the 7 s all-buttons factory reset.
 - [ ] Confirm whether `press_energy_bar` should be exposed as an additional virtual entity.
+- [ ] Verify the synthesized long-press threshold (`long_press_threshold_ms: 1000`) matches a comfortable real-world hold duration and that `hold_duration_ms` / `threshold_ms` attributes are accurate.
 - [ ] Separately validate white-label variants (Niko 91004, NodOn CWS-4-1-01_HUE, Vimar 03906, Sunricher SR-ZGP2801K4-FOH-E, Sunricher SR-ZG2833PAC, LED-Trading 9125, Feller 4120.2.S.FMI.61, Namron 4512727, Senic & Gira 100120) and add their exact model IDs to the profile once verified.
 
 ## Home Assistant 2026.12 Runtime

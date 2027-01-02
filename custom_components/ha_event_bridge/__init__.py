@@ -139,6 +139,7 @@ async def async_setup_entry(
         publisher=event_publisher,
         dedup_window_ms=dedup_ms,
         max_hold_seconds=max_hold,
+        schedule_fn=lambda delay_s, fn: hass.loop.call_later(delay_s, fn).cancel,
     )
     device_manager.subscribe_availability(handler_manager.on_availability_change)
 

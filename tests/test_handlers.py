@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from custom_components.ha_event_bridge.event_publisher import EventPublisher
 from custom_components.ha_event_bridge.handlers import HandlerManager
 from custom_components.ha_event_bridge.models import DeviceContext, EmittedEvent, RawSignal
@@ -19,6 +21,57 @@ def _make_dev(device_id: str, model_id: str, manufacturer: str, sw: str | None) 
         model_id=model_id,
         sw_version=sw,
     )
+
+
+class _FakeTimer:
+    """Manually-fired timer returned by FakeScheduler for deterministic tests."""
+
+    def __init__(self, delay_s: float, fn: Callable[[], None]) -> None:
+        self.delay_s = delay_s
+        self.fn = fn
+        self.canceled = False
+        self.fired = False
+
+    def cancel(self) -> None:
+        self.canceled = True
+
+    def fire(self) -> None:
+        if self.canceled or self.fired:
+            return
+        self.fired = True
+        self.fn()
+
+
+class FakeScheduler:
+    """Deterministic stand-in for `hass.loop.call_later` in handler tests."""
+
+    def __init__(self) -> None:
+        self.timers: list[_FakeTimer] = []
+
+    def __call__(self, delay_s: float, fn: Callable[[], None]) -> Callable[[], None]:
+        timer = _FakeTimer(delay_s, fn)
+        self.timers.append(timer)
+        return timer.cancel
+
+    def fire_all(self) -> None:
+        for timer in self.timers:
+            timer.fire()
+
+
+def _make_ptm_handler_manager(
+    schedule_fn: Callable[[float, Callable[[], None]], Callable[[], None]] | None,
+) -> tuple[HandlerManager, list[tuple[str, str, dict]]]:
+    mgr = make_profile_manager()
+    profile = mgr.get_profile("enocean_ptm_215z")
+    assert profile is not None
+    dev = _make_dev("ptm_1", "PTM 215Z", "EnOcean", None)
+    pub = EventPublisher(dev.device_id)
+    events: list[tuple[str, str, dict]] = []
+    for inp in profile.inputs:
+        pub.register_input(inp.id, mgr.effective_event_types(inp, dev.sw_version))
+        pub.subscribe(inp.id, lambda et, a, iid=inp.id: events.append((iid, et, a)))
+    hm = HandlerManager(dev, profile, pub, schedule_fn=schedule_fn)
+    return hm, events
 
 
 def test_action_mapper_dedup_and_firmware_gating() -> None:
@@ -64,6 +117,99 @@ def test_action_mapper_dedup_and_firmware_gating() -> None:
     assert [e[0] for e in ch1_events] == ["single_press", "multi_press"]
     assert ch1_events[1][1]["press_count"] == 2
     assert [e[0] for e in ch2_events] == ["long_press_start"]
+
+
+def test_action_mapper_long_press_synthesis_no_scheduler() -> None:
+    # Without a scheduler (offline/manual context), a held press synthesizes the
+    # full long-press pair at release time; a short press keeps hardware press_end.
+    hm, events = _make_ptm_handler_manager(schedule_fn=None)
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "press_1", 0.0))
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "release_1", 0.3))
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "press_2", 1.0))
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "release_2", 3.0))
+
+    assert [(b, e) for b, e, _ in events] == [
+        ("top_left", "press_start"),
+        ("top_left", "press_end"),
+        ("bottom_left", "press_start"),
+        ("bottom_left", "long_press_start"),
+        ("bottom_left", "long_press_end"),
+    ]
+    # Short press release is hardware-reported: no software_inferred attribute.
+    assert "software_inferred" not in events[1][2]
+    long_start = events[3][2]
+    long_end = events[4][2]
+    assert long_start["software_inferred"] is True
+    assert long_start["threshold_ms"] == 1000
+    assert long_start["raw_signal"] == "press_2"
+    assert long_end["software_inferred"] is True
+    assert long_end["hold_duration_ms"] == 2000
+    assert long_end["raw_signal"] == "release_2"
+
+
+def test_action_mapper_long_press_synthesis_with_scheduler() -> None:
+    # With a scheduler, long_press_start fires once the threshold elapses while
+    # the button is still held; the release then closes the long-press window.
+    scheduler = FakeScheduler()
+    hm, events = _make_ptm_handler_manager(schedule_fn=scheduler)
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "press_1", 0.0))
+
+    assert len(scheduler.timers) == 1
+    assert scheduler.timers[0].delay_s == 1.0
+    scheduler.fire_all()
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "release_1", 2.0))
+
+    assert [(b, e) for b, e, _ in events] == [
+        ("top_left", "press_start"),
+        ("top_left", "long_press_start"),
+        ("top_left", "long_press_end"),
+    ]
+    assert events[1][2]["software_inferred"] is True
+    assert events[1][2]["threshold_ms"] == 1000
+    assert events[2][2]["software_inferred"] is True
+    assert events[2][2]["hold_duration_ms"] == 2000
+
+
+def test_action_mapper_long_press_repress_without_release() -> None:
+    # A second press before any release supersedes the tracked window: the stale
+    # timer is canceled and NO long_press_end is fabricated for the first press.
+    scheduler = FakeScheduler()
+    hm, events = _make_ptm_handler_manager(schedule_fn=scheduler)
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "press_1", 0.0))
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "press_1", 0.5))
+
+    assert scheduler.timers[0].canceled is True
+    scheduler.fire_all()
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "release_1", 2.0))
+
+    assert [(b, e) for b, e, _ in events] == [
+        ("top_left", "press_start"),
+        ("top_left", "press_start"),
+        ("top_left", "long_press_start"),
+        ("top_left", "long_press_end"),
+    ]
+    # The superseded press emitted no long_press_end; duration is from the latest press.
+    assert events[1][1] == "press_start"
+    assert events[3][2]["hold_duration_ms"] == 1500
+
+
+def test_action_mapper_long_press_disconnect_clears_pending() -> None:
+    # Disconnect cancels the pending timer and clears state without emitting;
+    # a fired-after-cancel timer must never produce an event.
+    scheduler = FakeScheduler()
+    hm, events = _make_ptm_handler_manager(schedule_fn=scheduler)
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "press_1", 0.0))
+    count_before = len(events)
+
+    hm.on_availability_change(False)
+    assert len(events) == count_before
+    assert scheduler.timers[0].canceled is True
+
+    scheduler.fire_all()
+    assert len(events) == count_before
+
+    hm.cleanup()
+    assert hm.handlers == {}
 
 
 def test_directional_hold_handler_full_state_machine() -> None:

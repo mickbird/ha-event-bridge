@@ -65,9 +65,10 @@
 - **Profile**: `enocean_ptm_215z.yaml`
 - **Physical buttons**: 4 (`1 = A0` top left, `2 = A1` bottom left, `3 = B0` top right, `4 = B1` bottom right); a press is registered by holding the contact and then pushing the energy bar.
 - **Virtual entities**: 6 independent entities — the four single buttons plus the two documented combinations (`press_1_and_3` / `release_1_and_3` = A0 + B0, `press_2_and_4` / `release_2_and_4` = A1 + B1).
-- **Event mapping**: each documented frame maps to the physical layer only — `press_*` → `press_start`, `release_*` → `press_end`. No gesture layer (`single_press`, `multi_press`, `long_press_*`) is fabricated.
+- **Event mapping**: `press_*` → `press_start` and `release_*` → `press_end` are hardware frames. Because the hardware transmits **no hold frame**, holding a button for at least `long_press_threshold_ms` (1000 ms) synthesizes `long_press_start` at the threshold and `long_press_end` at release; both are marked `software_inferred: true` and carry `threshold_ms` / `hold_duration_ms`. Short presses keep emitting the hardware `press_end` unchanged. `single_press` and `multi_press` are never fabricated.
 - **Hardware settings**: None — the `action` value is read-only (no `/get` or `/set` endpoints).
 - **Key limitations**:
+  - `long_press_start` / `long_press_end` are software-synthesized from press/release timing, not reported by the hardware; the 1000 ms threshold is a profile parameter pending hardware validation.
   - The documented `press_energy_bar` action is intentionally not mapped to any virtual entity.
   - Whether individual single-button frames accompany the combined `press_1_and_3` / `press_2_and_4` frames is unverified.
   - Green Power messages must be translated by a Hue / IKEA Tradfri device; Green Power devices do not support binding and are absent from network scans. Pairing holds the button for the target channel for 7 s; factory reset presses all buttons simultaneously for 7 s.

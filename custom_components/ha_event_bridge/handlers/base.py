@@ -11,6 +11,8 @@ from ..models import EmittedEvent, InputSpec, RawSignal
 
 PublishCallback = Callable[[EmittedEvent], bool]
 
+ScheduleCallback = Callable[[float, Callable[[], None]], Callable[[], None]]
+
 
 @dataclass
 class HandlerContext:

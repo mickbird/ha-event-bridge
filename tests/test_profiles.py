@@ -87,7 +87,8 @@ def test_builtin_yaml_profiles_load_and_validate() -> None:
     assert "multi_press" not in by_id["arrow_left"].event_types
     assert "multi_press" not in by_id["button_on"].event_types
 
-    # PTM 215Z exposes 6 logical buttons, physical press/release frames only.
+    # PTM 215Z exposes 6 logical buttons: hardware press/release frames plus
+    # software-synthesized long-press events (the hardware sends no hold frame).
     ptm = profiles["enocean_ptm_215z"]
     assert [i.id for i in ptm.inputs] == [
         "top_left",
@@ -99,10 +100,18 @@ def test_builtin_yaml_profiles_load_and_validate() -> None:
     ]
     assert ptm.hardware_settings == ()
     for inp in ptm.inputs:
-        assert inp.event_types == ("press_start", "press_end")
+        assert inp.event_types == (
+            "press_start",
+            "press_end",
+            "long_press_start",
+            "long_press_end",
+        )
         assert inp.handler.handler_type == HANDLER_ACTION_MAPPER
         # Every documented frame is unique; no dedup window may suppress presses.
         assert inp.handler.params["dedup_window_ms"] == 0
+        # Long-press is synthesized from press/release timing at a 1s threshold.
+        assert inp.handler.params["long_press_threshold_ms"] == 1000
+        assert inp.software_inferred_events == ("long_press_start", "long_press_end")
     ptm_by_id = {i.id: i for i in ptm.inputs}
     assert [m.raw_value for m in ptm_by_id["top_left"].mappings] == ["press_1", "release_1"]
     assert [m.event_type for m in ptm_by_id["top_left"].mappings] == ["press_start", "press_end"]

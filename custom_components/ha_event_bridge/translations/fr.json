@@ -174,7 +174,9 @@
           "event_type": {
             "state": {
               "press_start": "Début d'appui",
-              "press_end": "Fin d'appui"
+              "press_end": "Fin d'appui",
+              "long_press_start": "Début d'appui long",
+              "long_press_end": "Fin d'appui long"
             }
           }
         }
@@ -185,7 +187,9 @@
           "event_type": {
             "state": {
               "press_start": "Début d'appui",
-              "press_end": "Fin d'appui"
+              "press_end": "Fin d'appui",
+              "long_press_start": "Début d'appui long",
+              "long_press_end": "Fin d'appui long"
             }
           }
         }
@@ -196,7 +200,9 @@
           "event_type": {
             "state": {
               "press_start": "Début d'appui",
-              "press_end": "Fin d'appui"
+              "press_end": "Fin d'appui",
+              "long_press_start": "Début d'appui long",
+              "long_press_end": "Fin d'appui long"
             }
           }
         }
@@ -207,7 +213,9 @@
           "event_type": {
             "state": {
               "press_start": "Début d'appui",
-              "press_end": "Fin d'appui"
+              "press_end": "Fin d'appui",
+              "long_press_start": "Début d'appui long",
+              "long_press_end": "Fin d'appui long"
             }
           }
         }
@@ -218,7 +226,9 @@
           "event_type": {
             "state": {
               "press_start": "Début d'appui",
-              "press_end": "Fin d'appui"
+              "press_end": "Fin d'appui",
+              "long_press_start": "Début d'appui long",
+              "long_press_end": "Fin d'appui long"
             }
           }
         }
@@ -229,7 +239,9 @@
           "event_type": {
             "state": {
               "press_start": "Début d'appui",
-              "press_end": "Fin d'appui"
+              "press_end": "Fin d'appui",
+              "long_press_start": "Début d'appui long",
+              "long_press_end": "Fin d'appui long"
             }
           }
         }

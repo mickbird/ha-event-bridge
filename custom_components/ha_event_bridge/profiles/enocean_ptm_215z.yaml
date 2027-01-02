@@ -14,6 +14,12 @@
 # - Each documented frame is unique (press vs release carry distinct values) and
 #   no duplicate-frame behavior is documented, so `dedup_window_ms: 0` keeps
 #   every genuine frame; a nonzero window would suppress rapid real presses.
+# - The hardware transmits NO hold/long-press frame, so `long_press_start` /
+#   `long_press_end` are synthesized by the `action_mapper` handler from the
+#   press/release timestamps using `long_press_threshold_ms: 1000`. These two
+#   events are declared in `software_inferred_events` and always carry the
+#   `software_inferred: true` attribute; short presses keep emitting the
+#   hardware-reported `press_end` unchanged.
 # - `press_energy_bar` is documented but not mapped (no requested virtual
 #   entity); see limitations.
 # - Green Power caveats: messages must be translated by a Hue / IKEA Tradfri
@@ -27,9 +33,9 @@
 #   added to the match criteria.
 
 id: enocean_ptm_215z
-version: "1.0.0"
+version: "1.1.0"
 name: "EnOcean PTM 215Z (Green Power Pushbutton)"
-description: "Green Power pushbutton profile for EnOcean PTM 215Z exposing six logical buttons (single and combined pairs) from Zigbee2MQTT action payloads."
+description: "Green Power pushbutton profile for EnOcean PTM 215Z exposing six logical buttons (single and combined pairs) from Zigbee2MQTT action payloads, with software-synthesized long-press events."
 documentation_url: "https://www.zigbee2mqtt.io/devices/PTM_215Z.html"
 
 match:
@@ -58,10 +64,16 @@ inputs:
     event_types:
       - press_start
       - press_end
+      - long_press_start
+      - long_press_end
+    software_inferred_events:
+      - long_press_start
+      - long_press_end
     handler:
       type: action_mapper
       params:
         dedup_window_ms: 0
+        long_press_threshold_ms: 1000
     mappings:
       - raw_value: press_1
         event_type: press_start
@@ -70,7 +82,7 @@ inputs:
         event_type: press_end
         note: "Button 1 (A0) released; hardware-reported, never software-inferred."
     limitations:
-      - "Only physical press/release frames are exposed; no gesture layer is fabricated."
+      - "press_start/press_end are hardware frames; long_press_start/long_press_end are software-synthesized from press/release timing."
 
   - id: top_right
     name: "Top Right Button (B0)"
@@ -80,10 +92,16 @@ inputs:
     event_types:
       - press_start
       - press_end
+      - long_press_start
+      - long_press_end
+    software_inferred_events:
+      - long_press_start
+      - long_press_end
     handler:
       type: action_mapper
       params:
         dedup_window_ms: 0
+        long_press_threshold_ms: 1000
     mappings:
       - raw_value: press_3
         event_type: press_start
@@ -92,7 +110,7 @@ inputs:
         event_type: press_end
         note: "Button 3 (B0) released; hardware-reported, never software-inferred."
     limitations:
-      - "Only physical press/release frames are exposed; no gesture layer is fabricated."
+      - "press_start/press_end are hardware frames; long_press_start/long_press_end are software-synthesized from press/release timing."
 
   - id: top_left_right
     name: "Top Left + Right (A0 + B0)"
@@ -102,10 +120,16 @@ inputs:
     event_types:
       - press_start
       - press_end
+      - long_press_start
+      - long_press_end
+    software_inferred_events:
+      - long_press_start
+      - long_press_end
     handler:
       type: action_mapper
       params:
         dedup_window_ms: 0
+        long_press_threshold_ms: 1000
     mappings:
       - raw_value: press_1_and_3
         event_type: press_start
@@ -115,6 +139,7 @@ inputs:
         note: "Documented combination release for buttons 1 (A0) and 3 (B0)."
     limitations:
       - "Whether individual press_1 / press_3 frames also accompany the combined frame is unverified."
+      - "long_press_start/long_press_end are software-synthesized from press/release timing."
 
   - id: bottom_left
     name: "Bottom Left Button (A1)"
@@ -124,10 +149,16 @@ inputs:
     event_types:
       - press_start
       - press_end
+      - long_press_start
+      - long_press_end
+    software_inferred_events:
+      - long_press_start
+      - long_press_end
     handler:
       type: action_mapper
       params:
         dedup_window_ms: 0
+        long_press_threshold_ms: 1000
     mappings:
       - raw_value: press_2
         event_type: press_start
@@ -136,7 +167,7 @@ inputs:
         event_type: press_end
         note: "Button 2 (A1) released; hardware-reported, never software-inferred."
     limitations:
-      - "Only physical press/release frames are exposed; no gesture layer is fabricated."
+      - "press_start/press_end are hardware frames; long_press_start/long_press_end are software-synthesized from press/release timing."
 
   - id: bottom_right
     name: "Bottom Right Button (B1)"
@@ -146,10 +177,16 @@ inputs:
     event_types:
       - press_start
       - press_end
+      - long_press_start
+      - long_press_end
+    software_inferred_events:
+      - long_press_start
+      - long_press_end
     handler:
       type: action_mapper
       params:
         dedup_window_ms: 0
+        long_press_threshold_ms: 1000
     mappings:
       - raw_value: press_4
         event_type: press_start
@@ -158,7 +195,7 @@ inputs:
         event_type: press_end
         note: "Button 4 (B1) released; hardware-reported, never software-inferred."
     limitations:
-      - "Only physical press/release frames are exposed; no gesture layer is fabricated."
+      - "press_start/press_end are hardware frames; long_press_start/long_press_end are software-synthesized from press/release timing."
 
   - id: bottom_left_right
     name: "Bottom Left + Right (A1 + B1)"
@@ -168,10 +205,16 @@ inputs:
     event_types:
       - press_start
       - press_end
+      - long_press_start
+      - long_press_end
+    software_inferred_events:
+      - long_press_start
+      - long_press_end
     handler:
       type: action_mapper
       params:
         dedup_window_ms: 0
+        long_press_threshold_ms: 1000
     mappings:
       - raw_value: press_2_and_4
         event_type: press_start
@@ -181,11 +224,13 @@ inputs:
         note: "Documented combination release for buttons 2 (A1) and 4 (B1)."
     limitations:
       - "Whether individual press_2 / press_4 frames also accompany the combined frame is unverified."
+      - "long_press_start/long_press_end are software-synthesized from press/release timing."
 
 hardware_settings: []
 
 limitations:
   - "The `action` value is read-only; no hardware settings can be written via MQTT."
+  - "The hardware emits no hold/long-press frame; long_press_start/long_press_end are software-synthesized from press/release timing and marked software_inferred."
   - "The documented `press_energy_bar` action is not mapped to any virtual entity."
   - "Green Power messages must be translated by a Hue / IKEA Tradfri device; pairing and factory reset use timed multi-button holds."
   - "White-label variants share this hardware but are not auto-matched until their exact model IDs are hardware-verified."
@@ -193,4 +238,5 @@ limitations:
 hardware_validation_notes:
   - "Confirm the exact action set (press_1..4, release_1..4, press_1_and_3, release_1_and_3, press_2_and_4, release_2_and_4, press_energy_bar) on the target firmware."
   - "Verify whether individual single-button frames accompany the combined press_1_and_3 / press_2_and_4 frames."
+  - "Verify the synthesized long-press threshold (1000 ms) matches a comfortable real-world hold duration on the target hardware."
   - "Verify Green Power translation via the Hue / IKEA Tradfri bridge and 7 s pairing / factory reset procedures."
