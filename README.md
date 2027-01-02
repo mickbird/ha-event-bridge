@@ -82,7 +82,7 @@ This repository is distributed exclusively as a **HACS Custom Repository**.
 | `MINI-ZB2GS` | SONOFF | 2 (`channel_1`, `channel_2`) | `action_mapper` | Independent per-channel `detach_relay_outlet1/2` & `external_trigger_mode_l1/l2` | `double_click_l*`/`long_press_l*`/Follow ON/OFF require firmware >= 1.1.2 |
 | `E1743` | IKEA | 2 (`button_on`, `button_off`) | `directional_hold` | None | `brightness_stop` attributed via active hold direction (software-inferred) |
 | `E2002` (also `E2001`/`E2313`) | IKEA | 4 (`button_on`, `button_off`, `arrow_left`, `arrow_right`) | `directional_hold` + `action_mapper` | None | Arrow double press sends two identical click frames (reported as two single presses); ON/OFF firmware-debounced |
-| `PTM 215Z` | EnOcean | 6 (`top_left`, `top_right`, `top_left_right`, `bottom_left`, `bottom_right`, `bottom_left_right`) | `action_mapper` | None (`action` is read-only) | Green Power pushbutton; hardware `press_start`/`press_end` frames, holds >= 1 s synthesize `long_press_start`/`long_press_end` (software-inferred); `press_energy_bar` documented but unmapped |
+| `PTM 215Z` | EnOcean | 6 (`top_left`, `top_right`, `top_left_right`, `bottom_left`, `bottom_right`, `bottom_left_right`) | `action_mapper` | None (`action` is read-only) | Green Power pushbutton; hardware `press_start`/`press_end` frames, holds >= 1 s synthesize `long_press_start`/`long_press_end` (software-inferred); 5 s watchdog synthesizes `long_press_end` (`timeout`) if the release frame is lost; `press_energy_bar` documented but unmapped |
 
 ## Reporting Bugs & Issues
 

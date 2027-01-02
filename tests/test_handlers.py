@@ -53,6 +53,10 @@ class FakeScheduler:
         self.timers.append(timer)
         return timer.cancel
 
+    def fire(self, index: int = 0) -> None:
+        """Fire one timer by index; new timers may be appended while firing."""
+        self.timers[index].fire()
+
     def fire_all(self) -> None:
         for timer in self.timers:
             timer.fire()
@@ -149,14 +153,19 @@ def test_action_mapper_long_press_synthesis_no_scheduler() -> None:
 
 def test_action_mapper_long_press_synthesis_with_scheduler() -> None:
     # With a scheduler, long_press_start fires once the threshold elapses while
-    # the button is still held; the release then closes the long-press window.
+    # the button is still held; the release then closes the long-press window
+    # and disarms the release watchdog.
     scheduler = FakeScheduler()
     hm, events = _make_ptm_handler_manager(schedule_fn=scheduler)
     hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "press_1", 0.0))
 
     assert len(scheduler.timers) == 1
     assert scheduler.timers[0].delay_s == 1.0
-    scheduler.fire_all()
+    scheduler.fire(0)
+
+    # Threshold elapsed: long_press_start fired and the watchdog armed.
+    assert len(scheduler.timers) == 2
+    assert scheduler.timers[1].delay_s == 5.0
     hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "release_1", 2.0))
 
     assert [(b, e) for b, e, _ in events] == [
@@ -168,42 +177,111 @@ def test_action_mapper_long_press_synthesis_with_scheduler() -> None:
     assert events[1][2]["threshold_ms"] == 1000
     assert events[2][2]["software_inferred"] is True
     assert events[2][2]["hold_duration_ms"] == 2000
+    assert "timeout" not in events[2][2]
+    # The genuine release disarms the watchdog.
+    assert scheduler.timers[1].canceled is True
 
 
-def test_action_mapper_long_press_repress_without_release() -> None:
-    # A second press before any release supersedes the tracked window: the stale
-    # timer is canceled and NO long_press_end is fabricated for the first press.
+def test_action_mapper_long_press_watchdog_synthesizes_release_end() -> None:
+    # If the device never transmits the release frame (low battery / lost Green
+    # Power frame), the watchdog synthesizes long_press_end within
+    # long_press_max_hold_ms after long_press_start so the "button held" state
+    # cannot persist indefinitely.
+    scheduler = FakeScheduler()
+    hm, events = _make_ptm_handler_manager(schedule_fn=scheduler)
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "press_2", 0.0))
+    scheduler.fire(0)  # 1 s threshold -> long_press_start
+
+    assert [(b, e) for b, e, _ in events] == [
+        ("bottom_left", "press_start"),
+        ("bottom_left", "long_press_start"),
+    ]
+    assert scheduler.timers[1].delay_s == 5.0
+
+    scheduler.fire(1)  # watchdog: no release within 5 s -> synthetic end
+    assert [(b, e) for b, e, _ in events] == [
+        ("bottom_left", "press_start"),
+        ("bottom_left", "long_press_start"),
+        ("bottom_left", "long_press_end"),
+    ]
+    end_attrs = events[2][2]
+    assert end_attrs["software_inferred"] is True
+    assert end_attrs["timeout"] is True
+    assert end_attrs["hold_duration_ms"] == 6000
+    assert end_attrs["raw_signal"] == "press_2"
+
+    # A late hardware release after the synthetic end is discarded (no duplicate).
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "release_2", 30.0))
+    assert len(events) == 3
+
+
+def test_action_mapper_long_press_repeated_press_ignored_during_hold() -> None:
+    # The device may retransmit press frames while held. A retransmission
+    # during an active hold window emits nothing (no duplicate press_start),
+    # never re-fires long_press_start, and keeps the watchdog armed; after the
+    # watchdog closes the hold, a genuine new press opens a fresh window.
     scheduler = FakeScheduler()
     hm, events = _make_ptm_handler_manager(schedule_fn=scheduler)
     hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "press_1", 0.0))
     hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "press_1", 0.5))
 
-    assert scheduler.timers[0].canceled is True
-    scheduler.fire_all()
-    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "release_1", 2.0))
+    # The retransmission emitted no duplicate press_start; only one threshold
+    # timer exists and it was not cancelled or re-armed.
+    assert [(b, e) for b, e, _ in events] == [("top_left", "press_start")]
+    assert len(scheduler.timers) == 1
+    assert scheduler.timers[0].canceled is False
+    scheduler.fire(0)  # threshold elapsed -> long_press_start + watchdog armed
 
+    assert len(events) == 2
+    assert len(scheduler.timers) == 2
+    assert scheduler.timers[1].delay_s == 5.0
+
+    # Retransmission during the hold is ignored: no duplicate press_start or
+    # long_press_start.
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "press_1", 1.5))
+    assert len(events) == 2
+
+    scheduler.fire(1)  # watchdog -> synthetic timeout end
     assert [(b, e) for b, e, _ in events] == [
-        ("top_left", "press_start"),
         ("top_left", "press_start"),
         ("top_left", "long_press_start"),
         ("top_left", "long_press_end"),
     ]
-    # The superseded press emitted no long_press_end; duration is from the latest press.
-    assert events[1][1] == "press_start"
-    assert events[3][2]["hold_duration_ms"] == 1500
+    assert events[2][2]["timeout"] is True
+
+    # The next genuine press opens a fresh window and recovers normally.
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "press_1", 11.0))
+    assert len(events) == 4
+    assert len(scheduler.timers) == 3
+    scheduler.fire(2)
+    hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "release_1", 13.0))
+
+    assert [(b, e) for b, e, _ in events] == [
+        ("top_left", "press_start"),
+        ("top_left", "long_press_start"),
+        ("top_left", "long_press_end"),
+        ("top_left", "press_start"),
+        ("top_left", "long_press_start"),
+        ("top_left", "long_press_end"),
+    ]
+    assert events[5][2]["hold_duration_ms"] == 2000
+    assert "timeout" not in events[5][2]
 
 
 def test_action_mapper_long_press_disconnect_clears_pending() -> None:
-    # Disconnect cancels the pending timer and clears state without emitting;
-    # a fired-after-cancel timer must never produce an event.
+    # Disconnect cancels the pending threshold timer AND the armed watchdog,
+    # clearing state without emitting; a fired-after-cancel timer must never
+    # produce an event.
     scheduler = FakeScheduler()
     hm, events = _make_ptm_handler_manager(schedule_fn=scheduler)
     hm.handle_signal(RawSignal("z2m_json_action", "mqtt_z2m", "press_1", 0.0))
+    scheduler.fire(0)  # long_press_start fired; watchdog armed
     count_before = len(events)
+    assert count_before == 2
 
     hm.on_availability_change(False)
     assert len(events) == count_before
-    assert scheduler.timers[0].canceled is True
+    assert scheduler.timers[1].canceled is True
 
     scheduler.fire_all()
     assert len(events) == count_before

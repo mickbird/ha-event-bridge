@@ -20,6 +20,12 @@
 #   events are declared in `software_inferred_events` and always carry the
 #   `software_inferred: true` attribute; short presses keep emitting the
 #   hardware-reported `press_end` unchanged.
+# - The device may fail to transmit the release frame (low battery / lost Green
+#   Power frame) and may retransmit press frames while held. Repeated press
+#   frames never restart an active hold window, and `long_press_max_hold_ms:
+#   5000` arms a watchdog that synthesizes `long_press_end` (with a `timeout`
+#   attribute) when no release arrives within 5 s of `long_press_start`, so a
+#   lost release can never leave the button stuck in the "held" state.
 # - `press_energy_bar` is documented but not mapped (no requested virtual
 #   entity); see limitations.
 # - Green Power caveats: messages must be translated by a Hue / IKEA Tradfri
@@ -33,7 +39,7 @@
 #   added to the match criteria.
 
 id: enocean_ptm_215z
-version: "1.1.0"
+version: "1.2.0"
 name: "EnOcean PTM 215Z (Green Power Pushbutton)"
 description: "Green Power pushbutton profile for EnOcean PTM 215Z exposing six logical buttons (single and combined pairs) from Zigbee2MQTT action payloads, with software-synthesized long-press events."
 documentation_url: "https://www.zigbee2mqtt.io/devices/PTM_215Z.html"
@@ -74,6 +80,7 @@ inputs:
       params:
         dedup_window_ms: 0
         long_press_threshold_ms: 1000
+        long_press_max_hold_ms: 5000
     mappings:
       - raw_value: press_1
         event_type: press_start
@@ -102,6 +109,7 @@ inputs:
       params:
         dedup_window_ms: 0
         long_press_threshold_ms: 1000
+        long_press_max_hold_ms: 5000
     mappings:
       - raw_value: press_3
         event_type: press_start
@@ -130,6 +138,7 @@ inputs:
       params:
         dedup_window_ms: 0
         long_press_threshold_ms: 1000
+        long_press_max_hold_ms: 5000
     mappings:
       - raw_value: press_1_and_3
         event_type: press_start
@@ -159,6 +168,7 @@ inputs:
       params:
         dedup_window_ms: 0
         long_press_threshold_ms: 1000
+        long_press_max_hold_ms: 5000
     mappings:
       - raw_value: press_2
         event_type: press_start
@@ -187,6 +197,7 @@ inputs:
       params:
         dedup_window_ms: 0
         long_press_threshold_ms: 1000
+        long_press_max_hold_ms: 5000
     mappings:
       - raw_value: press_4
         event_type: press_start
@@ -215,6 +226,7 @@ inputs:
       params:
         dedup_window_ms: 0
         long_press_threshold_ms: 1000
+        long_press_max_hold_ms: 5000
     mappings:
       - raw_value: press_2_and_4
         event_type: press_start
@@ -231,6 +243,7 @@ hardware_settings: []
 limitations:
   - "The `action` value is read-only; no hardware settings can be written via MQTT."
   - "The hardware emits no hold/long-press frame; long_press_start/long_press_end are software-synthesized from press/release timing and marked software_inferred."
+  - "If the hardware release frame is lost (low battery / lost Green Power frame), long_press_end is synthesized by a 5 s watchdog after long_press_start and carries timeout: true; a late hardware release is then discarded."
   - "The documented `press_energy_bar` action is not mapped to any virtual entity."
   - "Green Power messages must be translated by a Hue / IKEA Tradfri device; pairing and factory reset use timed multi-button holds."
   - "White-label variants share this hardware but are not auto-matched until their exact model IDs are hardware-verified."
@@ -239,4 +252,5 @@ hardware_validation_notes:
   - "Confirm the exact action set (press_1..4, release_1..4, press_1_and_3, release_1_and_3, press_2_and_4, release_2_and_4, press_energy_bar) on the target firmware."
   - "Verify whether individual single-button frames accompany the combined press_1_and_3 / press_2_and_4 frames."
   - "Verify the synthesized long-press threshold (1000 ms) matches a comfortable real-world hold duration on the target hardware."
+  - "Verify the release watchdog (long_press_max_hold_ms: 5000): a held press whose release frame never arrives must still emit long_press_end with timeout: true within 5 s of long_press_start."
   - "Verify Green Power translation via the Hue / IKEA Tradfri bridge and 7 s pairing / factory reset procedures."

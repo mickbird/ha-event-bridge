@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -40,6 +41,17 @@ from .profile_manager import ProfileManager, parse_profile_dict
 from .sources import DataSourceManager
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _build_schedule_fn(
+    hass: HomeAssistant,
+) -> Callable[[float, Callable[[], None]], Callable[[], None]] | None:
+    """Build the handler timer scheduler from the HA event loop, if available."""
+    loop = getattr(hass, "loop", None)
+    if loop is None:
+        _LOGGER.warning("Home Assistant loop unavailable; timer-based synthesis disabled.")
+        return None
+    return lambda delay_s, fn: loop.call_later(delay_s, fn).cancel
 
 
 @dataclass
@@ -139,7 +151,7 @@ async def async_setup_entry(
         publisher=event_publisher,
         dedup_window_ms=dedup_ms,
         max_hold_seconds=max_hold,
-        schedule_fn=lambda delay_s, fn: hass.loop.call_later(delay_s, fn).cancel,
+        schedule_fn=_build_schedule_fn(hass),
     )
     device_manager.subscribe_availability(handler_manager.on_availability_change)
 

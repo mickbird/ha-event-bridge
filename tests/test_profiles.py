@@ -111,6 +111,8 @@ def test_builtin_yaml_profiles_load_and_validate() -> None:
         assert inp.handler.params["dedup_window_ms"] == 0
         # Long-press is synthesized from press/release timing at a 1s threshold.
         assert inp.handler.params["long_press_threshold_ms"] == 1000
+        # A lost release frame is closed by the watchdog within 5s of start.
+        assert inp.handler.params["long_press_max_hold_ms"] == 5000
         assert inp.software_inferred_events == ("long_press_start", "long_press_end")
     ptm_by_id = {i.id: i for i in ptm.inputs}
     assert [m.raw_value for m in ptm_by_id["top_left"].mappings] == ["press_1", "release_1"]

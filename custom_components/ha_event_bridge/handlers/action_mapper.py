@@ -10,6 +10,15 @@ input also declares the `long_press_start`/`long_press_end` gesture events, the
 handler synthesizes duration-based long-press events marked `software_inferred`
 (for devices such as the EnOcean PTM 215Z that transmit no hold frames). Short
 presses still emit the hardware-reported `press_end` unchanged.
+
+Such devices may also fail to transmit the release frame (low battery or a
+lost Green Power frame), and may retransmit press frames while the button is
+held. Repeated press frames during an active hold window are ignored entirely
+(no duplicate `press_start`, no window restart, no re-fired `long_press_start`),
+and a watchdog (`long_press_max_hold_ms`, default 5000 ms) synthesizes
+`long_press_end` with a `timeout` attribute when no release arrives shortly
+after `long_press_start`, so the "button held" state cannot persist
+indefinitely.
 """
 
 from __future__ import annotations
@@ -41,7 +50,9 @@ class _PendingPress:
     source_type: str
     started_at: float
     timer: Callable[[], None] | None = None
+    watchdog: Callable[[], None] | None = None
     long_press_started: bool = False
+    synthetic_end: bool = False
 
 
 class ActionMapperHandler(EventHandler):
@@ -55,6 +66,9 @@ class ActionMapperHandler(EventHandler):
       duplicate event publication when brokers/sources repeat the same frame.
     - Optional duration-based long-press synthesis (`long_press_threshold_ms`)
       for physical press/release frames that carry no hold information.
+    - Optional release watchdog (`long_press_max_hold_ms`, default 5000):
+      synthesizes `long_press_end` with a `timeout` attribute when no release
+      frame arrives shortly after `long_press_start`.
     - Clean attribute attachment (`raw_signal`, `source_type`, plus mapping attrs).
     """
 
@@ -67,6 +81,10 @@ class ActionMapperHandler(EventHandler):
         self._long_press_threshold_s = max(
             0.0,
             float(self._params.get("long_press_threshold_ms", 0) or 0) / 1000.0,
+        )
+        self._long_press_max_hold_s = max(
+            0.0,
+            float(self._params.get("long_press_max_hold_ms", 5000) or 0) / 1000.0,
         )
         self._schedule_fn: ScheduleCallback | None = context.extra.get("schedule_fn")
         self._mapping_index: dict[str, list[tuple[str, SignalMapping]]] = {}
@@ -144,6 +162,20 @@ class ActionMapperHandler(EventHandler):
                 self._long_press_threshold_s > 0.0 and input_id in self._long_press_inputs
             )
 
+            if (
+                synthesis_enabled
+                and mapping.event_type == BUTTON_EVENT_PRESS_START
+                and self._window_is_active(input_id)
+            ):
+                # Retransmitted press frame during an active hold: not a new
+                # press. Emit nothing; keep the window and watchdog intact.
+                _LOGGER.debug(
+                    "Repeated press '%s' on input '%s' ignored while hold window is active.",
+                    raw_key,
+                    input_id,
+                )
+                continue
+
             if synthesis_enabled and mapping.event_type == BUTTON_EVENT_PRESS_END:
                 emitted.extend(self._finish_press(input_id, raw_key, signal))
                 continue
@@ -191,21 +223,16 @@ class ActionMapperHandler(EventHandler):
         )
         return event if self._context.publish(event) else None
 
+    def _window_is_active(self, input_id: str) -> bool:
+        """True when a press window is open for this input (watchdog may be armed)."""
+        pending = self._pending_press.get(input_id)
+        return pending is not None and not pending.synthetic_end
+
     def _begin_press(self, input_id: str, raw_key: str, signal: RawSignal) -> None:
         """Open a long-press tracking window for a freshly published press_start."""
-        existing = self._pending_press.pop(input_id, None)
-        if existing is not None:
-            # A new press before its release supersedes the previous window.
-            # Cancel its timer and clear silently: never fabricate a release.
-            if existing.timer is not None:
-                existing.timer()
-            _LOGGER.debug(
-                "New press '%s' on input '%s' before release; discarding previous "
-                "tracked press '%s' without fabricating a release event.",
-                raw_key,
-                input_id,
-                existing.raw_value,
-            )
+        # Repeated press frames during an active window never reach here; any
+        # entry present was already closed by the watchdog.
+        self._pending_press.pop(input_id, None)
 
         pending = _PendingPress(
             input_id=input_id,
@@ -214,10 +241,18 @@ class ActionMapperHandler(EventHandler):
             started_at=signal.timestamp,
         )
         if self._schedule_fn is not None:
-            pending.timer = self._schedule_fn(
-                self._long_press_threshold_s,
-                lambda pid=input_id: self._fire_long_press_start(pid),
-            )
+            try:
+                pending.timer = self._schedule_fn(
+                    self._long_press_threshold_s,
+                    lambda pid=input_id: self._fire_long_press_start(pid),
+                )
+            except Exception:
+                _LOGGER.warning(
+                    "Failed to schedule the long-press threshold timer for input "
+                    "'%s'; synthesis will fall back to release-time detection.",
+                    input_id,
+                    exc_info=True,
+                )
         self._pending_press[input_id] = pending
 
     def _finish_press(self, input_id: str, raw_key: str, signal: RawSignal) -> list[EmittedEvent]:
@@ -230,9 +265,23 @@ class ActionMapperHandler(EventHandler):
             )
             return [event] if event is not None else []
 
+        if pending.synthetic_end:
+            # The watchdog already synthesized long_press_end; a late hardware
+            # release must not emit a duplicate end event.
+            _LOGGER.debug(
+                "Discarding late release '%s' on input '%s' after the synthetic "
+                "long-press timeout end.",
+                raw_key,
+                input_id,
+            )
+            return []
+
         if pending.timer is not None:
             pending.timer()
             pending.timer = None
+        if pending.watchdog is not None:
+            pending.watchdog()
+            pending.watchdog = None
 
         duration = max(0.0, signal.timestamp - pending.started_at)
         is_long = pending.long_press_started or duration >= self._long_press_threshold_s
@@ -287,12 +336,61 @@ class ActionMapperHandler(EventHandler):
         )
         if event is not None:
             pending.long_press_started = True
+            if self._schedule_fn is not None and self._long_press_max_hold_s > 0.0:
+                # Arm the release watchdog: if no release frame arrives within
+                # the max-hold window, synthesize long_press_end so automations
+                # never observe an open-ended "button held" state.
+                try:
+                    pending.watchdog = self._schedule_fn(
+                        self._long_press_max_hold_s,
+                        lambda pid=input_id: self._timeout_press(pid),
+                    )
+                except Exception:
+                    _LOGGER.warning(
+                        "Failed to schedule the long-press release watchdog for input '%s'.",
+                        input_id,
+                        exc_info=True,
+                    )
+
+    def _timeout_press(self, input_id: str) -> None:
+        """Watchdog callback: synthesize long_press_end when no release arrives.
+
+        Devices such as the EnOcean PTM 215Z may not transmit the release frame
+        (low battery or a lost Green Power frame). Without this watchdog a fired
+        long_press_start would never close and the "button held" state would
+        persist (or re-trigger) indefinitely.
+        """
+        pending = self._pending_press.get(input_id)
+        if pending is None or pending.synthetic_end or not pending.long_press_started:
+            return
+        pending.watchdog = None
+        pending.synthetic_end = True
+        event = self._publish_event(
+            input_id,
+            BUTTON_EVENT_LONG_PRESS_END,
+            pending.raw_value,
+            pending.source_type,
+            software_inferred=True,
+            extra_attrs={
+                "hold_duration_ms": int(
+                    (self._long_press_threshold_s + self._long_press_max_hold_s) * 1000
+                ),
+                "timeout": True,
+            },
+        )
+        if event is None:
+            _LOGGER.warning(
+                "Synthetic long-press timeout end was rejected for input '%s'.",
+                input_id,
+            )
 
     def _clear_all_pending(self) -> None:
         """Cancel every pending timer and drop tracking state without emitting."""
         for pending in self._pending_press.values():
             if pending.timer is not None:
                 pending.timer()
+            if pending.watchdog is not None:
+                pending.watchdog()
         self._pending_press.clear()
 
     def on_disconnect(self) -> None:
